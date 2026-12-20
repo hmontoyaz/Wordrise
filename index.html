@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>WordRise — Aprende Inglés</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .lang-toggle {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+      background: #eef2ff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .lang-toggle:hover { background: var(--primary); color: #fff; }
+
+    /* Nav tabs */
+    .nav-tabs {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-btn:hover { color: var(--text); border-color: #cbd5e1; }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Main container */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Daily goal */
+    .goal-card {
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .cat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .cat-card:hover {
+      transform: translateY(-2px);
+      border-color: #c7d2fe;
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #eef2ff;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+    }
+    .cat-title { font-weight: 700; font-size: 1.05rem; }
+    .cat-sub { font-size: 0.85rem; color: var(--muted); }
+    .cat-actions { display: flex; gap: 8px; margin-top: auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Study / Practice panel */
+    .study-wrap {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .study-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .word-big {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin: 12px 0 4px;
+    }
+    .phonetic {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .meaning-big {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .example-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+    .audio-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    @media (max-width: 520px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+      color: var(--text);
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #eef2ff; }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #166534; }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      margin-top: 12px;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--primary); }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+    .feedback.ok { background: var(--success-bg); color: #166534; }
+    .feedback.err { background: var(--danger-bg); color: #991b1b; }
+    .feedback.warn { background: var(--warning-bg); color: #92400e; }
+
+    /* Speed review */
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 18px;
+    }
+    .timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #f59e0b, #dc2626);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    /* Speaking Lab */
+    .mic-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      margin: 12px auto;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+      transition: transform 0.15s;
+    }
+    .mic-btn:hover { transform: scale(1.05); }
+    .mic-btn.listening {
+      background: linear-gradient(135deg, #dc2626, #f97316);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .chip.match { background: var(--success-bg); color: #166534; }
+    .chip.miss { background: var(--danger-bg); color: #991b1b; }
+
+    /* Dictionary */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-row input, .filter-row select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.92rem;
+    }
+    .filter-row input { flex: 1; min-width: 180px; }
+    .dict-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dict-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      flex-wrap: wrap;
+    }
+    .lvl-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .lvl-badge.mastered { background: var(--success-bg); color: #166534; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" onclick="switchView('dashboard')">
+      <div class="brand-icon">W</div>
+      <span>WordRise</span>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">🔥 <span id="stat-streak">0</span> <span data-i18n="days">días</span></div>
+      <div class="stat-pill">⭐ <span id="stat-xp">0</span> XP</div>
+      <button class="lang-toggle" id="lang-btn" onclick="toggleLang()">🌐 ES / EN</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')" data-i18n="nav_dashboard">🏠 Inicio</button>
+  <button class="nav-btn" data-view="speed" onclick="switchView('speed')" data-i18n="nav_speed">⚡ Repaso rápido</button>
+  <button class="nav-btn" data-view="speaking" onclick="switchView('speaking')" data-i18n="nav_speaking">🎙️ Speaking</button>
+  <button class="nav-btn" data-view="dictionary" onclick="switchView('dictionary')" data-i18n="nav_dictionary">📚 Diccionario</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="view-dashboard" class="view active">
+    <div class="card goal-card">
+      <div class="goal-top">
+        <div>
+          <strong data-i18n="daily_goal">Meta diaria</strong>
+          <span style="color:var(--muted); font-size:0.9rem;"> — <span id="daily-xp">0</span> / 100 XP</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="session-size" style="font-size:0.85rem; color:var(--muted); font-weight:600;" data-i18n="words_per_session">Palabras por sesión:</label>
+          <select id="session-size" class="btn btn-secondary btn-sm" onchange="updateSessionSize(this.value)">
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="all" data-i18n="all_words">Todas</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="resetProgress()" data-i18n="reset_btn">Reiniciar progreso</button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="daily-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="grid" id="categories-grid"></div>
+  </section>
+
+  <!-- STUDY VIEW -->
+  <section id="view-study" class="view">
+    <div class="study-wrap">
+      <div class="study-top">
+        <button class="btn btn-secondary btn-sm" onclick="switchView('dashboard')" data-i18n="back_btn">← Volver</button>
+        <div style="font-weight:700; font-size:0.92rem;" id="study-progress">1 / 6</div>
+      </div>
+      <div class="progress-track" style="margin-bottom:16px;">
+        <div class="progress-fill" id="study-fill" style="width:0%"></div>
+      </div>
+      <div class="card" id="study-card"></div>
+    </div>
+  </section>
+
+  <!-- SPEED REVIEW VIEW -->
+  <section id="view-speed" class="view">
+    <div class="study-wrap">
+      <div class="card" id="speed-card"></div>
+    </div>
+  </section>
+
+  <!-- SPEAKING LAB VIEW -->
+  <section id="view-speaking" class="view">
+    <div class="study-wrap">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h2 style="font-size:1.25rem;" data-i18n="speaking_title">🎙️ Práctica de Speaking</h2>
+          <select id="speaking-cat" class="btn btn-secondary btn-sm" onchange="loadSpeakingPhrase()"></select>
+        </div>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;" data-i18n="speaking_desc">
+          Escucha la frase en inglés, presiona el micrófono y repítela en voz alta. Chrome evaluará tu precisión palabra por palabra.
+        </p>
+
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:18px; text-align:center;">
+          <div style="font-size:1.35rem; font-weight:800; color:var(--primary);" id="spk-phrase"></div>
+          <div style="color:var(--muted); font-size:0.95rem; margin-top:6px;" id="spk-translation"></div>
+          <div class="audio-row">
+            <button class="btn btn-secondary btn-sm" onclick="speakText(currentSpk.en, 1.0)" data-i18n="listen_normal">🔊 Escuchar (1x)</button>
+            <button class="btn btn-secondary btn-sm" onclick="speakText(currentSpk.en, 0.72)" data-i18n="listen_slow">🐢 Lento (0.7x)</button>
+          </div>
+        </div>
+
+        <button class="mic-btn" id="mic-btn" onclick="toggleRecognition()" title="Hablar">🎤</button>
+        <div style="text-align:center; font-size:0.9rem; color:var(--muted);" id="mic-status" data-i18n="mic_ready">Presiona el micrófono para hablar</div>
+
+        <div id="spk-result" style="display:none; margin-top:16px;">
+          <div style="font-size:0.85rem; color:var(--muted); text-align:center;" data-i18n="you_said">Dijiste:</div>
+          <div style="text-align:center; font-weight:700; font-size:1.05rem; margin-top:4px;" id="spk-transcript"></div>
+          <div class="word-chips" id="spk-chips"></div>
+          <div id="spk-score-box" class="feedback ok" style="text-align:center;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:18px; gap:10px;">
+          <button class="btn btn-secondary" onclick="prevSpeakingPhrase()" data-i18n="prev_btn">← Anterior</button>
+          <button class="btn btn-primary" onclick="nextSpeakingPhrase()" data-i18n="next_btn">Siguiente frase →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DICTIONARY VIEW -->
+  <section id="view-dictionary" class="view">
+    <div class="card">
+      <div class="filter-row">
+        <input type="text" id="dict-search" placeholder="Buscar palabra..." oninput="renderDictionary()" />
+        <select id="dict-cat" onchange="renderDictionary()"></select>
+      </div>
+      <div class="dict-list" id="dict-list"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===================== I18N (ES / EN) =====================
+const I18N = {
+  es: {
+    days: "días",
+    nav_dashboard: "🏠 Inicio",
+    nav_speed: "⚡ Repaso rápido",
+    nav_speaking: "🎙️ Speaking",
+    nav_dictionary: "📚 Diccionario",
+    daily_goal: "Meta diaria",
+    words_per_session: "Palabras por sesión:",
+    all_words: "Todas",
+    reset_btn: "Reiniciar progreso",
+    reset_confirm: "¿Seguro que quieres borrar todo tu progreso?",
+    back_btn: "← Volver",
+    learn_btn: "Aprender",
+    review_btn: "Repasar",
+    mastered: "dominadas",
+    due_now: "pendientes",
+    new_word: "Nueva palabra",
+    listen_normal: "🔊 Escuchar (1x)",
+    listen_slow: "🐢 Lento (0.7x)",
+    example: "Ejemplo",
+    got_it: "Siguiente →",
+    choose_meaning: "¿Qué significa en español?",
+    choose_english: "¿Cómo se dice en inglés?",
+    type_english: "Escribe en inglés lo que significa:",
+    check_btn: "Comprobar",
+    hint_btn: "Pista",
+    correct_msg: "¡Correcto! +10 XP",
+    wrong_msg: "Respuesta correcta:",
+    session_done: "🎉 ¡Sesión completada!",
+    session_desc: "Ganaste puntos XP y actualizaste tu repetición espaciada.",
+    speed_title: "⚡ Repaso rápido",
+    speed_desc: "Tienes 10 segundos por pregunta y 3 corazones. ¿Cuántas aciertas seguidas?",
+    start_speed: "Comenzar repaso",
+    game_over: "Fin del repaso rápido",
+    score_label: "Aciertos",
+    speaking_title: "🎙️ Práctica de Speaking",
+    speaking_desc: "Escucha la frase en inglés, presiona el micrófono y repítela en voz alta. Chrome evaluará tu precisión palabra por palabra.",
+    mic_ready: "Presiona el micrófono para hablar",
+    mic_listening: "Escuchando... habla ahora en inglés",
+    mic_unsupported: "Tu navegador no soporta reconocimiento de voz. Usa Google Chrome.",
+    mic_error: "No se pudo capturar el audio. Revisa el permiso del micrófono.",
+    you_said: "Dijiste:",
+    accuracy: "Precisión",
+    great_job: "¡Excelente pronunciación! +15 XP",
+    keep_practicing: "Vas bien, intenta de nuevo enfocándote en las palabras en rojo.",
+    prev_btn: "← Anterior",
+    next_btn: "Siguiente frase →",
+    search_placeholder: "Buscar en inglés o español...",
+    all_categories: "Todas las categorías",
+    level: "Nivel",
+    cat_everyday: "Uso diario",
+    cat_everyday_sub: "Saludos y frases esenciales",
+    cat_work: "Trabajo y Tech",
+    cat_work_sub: "Reuniones y soporte técnico",
+    cat_travel: "Viajes",
+    cat_travel_sub: "Aeropuertos, hoteles y dirección",
+    cat_idioms: "Expresiones útiles",
+    cat_idioms_sub: "Idioms frecuentes en conversación"
+  },
+  en: {
+    days: "days",
+    nav_dashboard: "🏠 Home",
+    nav_speed: "⚡ Speed Review",
+    nav_speaking: "🎙️ Speaking",
+    nav_dictionary: "📚 Dictionary",
+    daily_goal: "Daily goal",
+    words_per_session: "Words per session:",
+    all_words: "All",
+    reset_btn: "Reset progress",
+    reset_confirm: "Are you sure you want to delete all your progress?",
+    back_btn: "← Back",
+    learn_btn: "Learn",
+    review_btn: "Review",
+    mastered: "mastered",
+    due_now: "due",
+    new_word: "New word",
+    listen_normal: "🔊 Listen (1x)",
+    listen_slow: "🐢 Slow (0.7x)",
+    example: "Example",
+    got_it: "Next →",
+    choose_meaning: "What does this mean in Spanish?",
+    choose_english: "How do you say this in English?",
+    type_english: "Type the English word/phrase for:",
+    check_btn: "Check",
+    hint_btn: "Hint",
+    correct_msg: "Correct! +10 XP",
+    wrong_msg: "Correct answer:",
+    session_done: "🎉 Session complete!",
+    session_desc: "You earned XP and updated your spaced repetition schedule.",
+    speed_title: "⚡ Speed Review",
+    speed_desc: "You have 10 seconds per question and 3 hearts. How many can you get right?",
+    start_speed: "Start speed review",
+    game_over: "Speed review over",
+    score_label: "Score",
+    speaking_title: "🎙️ Speaking Practice",
+    speaking_desc: "Listen to the English phrase, press the microphone, and say it out loud. Chrome will score your accuracy word by word.",
+    mic_ready: "Press the microphone to speak",
+    mic_listening: "Listening... speak in English now",
+    mic_unsupported: "Your browser does not support speech recognition. Please use Google Chrome.",
+    mic_error: "Could not capture audio. Check microphone permissions.",
+    you_said: "You said:",
+    accuracy: "Accuracy",
+    great_job: "Great pronunciation! +15 XP",
+    keep_practicing: "Good try! Practice again focusing on the red words.",
+    prev_btn: "← Previous",
+    next_btn: "Next phrase →",
+    search_placeholder: "Search English or Spanish...",
+    all_categories: "All categories",
+    level: "Level",
+    cat_everyday: "Everyday English",
+    cat_everyday_sub: "Greetings and essential phrases",
+    cat_work: "Work & Tech",
+    cat_work_sub: "Meetings and technical support",
+    cat_travel: "Travel",
+    cat_travel_sub: "Airports, hotels, and directions",
+    cat_idioms: "Useful Idioms",
+    cat_idioms_sub: "Common conversational expressions"
+  }
+};
+
+// ===================== DATA =====================
+const CATEGORIES = [
+  { id: "everyday", icon: "💬", titleKey: "cat_everyday", subKey: "cat_everyday_sub" },
+  { id: "work", icon: "💼", titleKey: "cat_work", subKey: "cat_work_sub" },
+  { id: "travel", icon: "✈️", titleKey: "cat_travel", subKey: "cat_travel_sub" },
+  { id: "idioms", icon: "🔥", titleKey: "cat_idioms", subKey: "cat_idioms_sub" }
+];
+
+const VOCAB = [
+  // Everyday (20)
+  { id: "e1", cat: "everyday", en: "How's it going?", es: "¿Cómo te va?", phonetic: "/haʊz ɪt ˈɡoʊɪŋ/", ex: "Hey! How's it going today?" },
+  { id: "e2", cat: "everyday", en: "Sounds good", es: "Me parece bien", phonetic: "/saʊndz ɡʊd/", ex: "Let's meet at 5 PM. — Sounds good!" },
+  { id: "e3", cat: "everyday", en: "Never mind", es: "No importa / olvídalo", phonetic: "/ˈnɛvər maɪnd/", ex: "Never mind, I already found it." },
+  { id: "e4", cat: "everyday", en: "I appreciate it", es: "Te lo agradezco", phonetic: "/aɪ əˈpriːʃieɪt ɪt/", ex: "Thanks for the quick help, I appreciate it." },
+  { id: "e5", cat: "everyday", en: "That makes sense", es: "Eso tiene sentido", phonetic: "/ðæt meɪks sɛns/", ex: "Oh, now that makes sense!" },
+  { id: "e6", cat: "everyday", en: "Running late", es: "Llegando tarde", phonetic: "/ˈrʌnɪŋ leɪt/", ex: "Sorry, I'm running late because of traffic." },
+  { id: "e7", cat: "everyday", en: "No worries", es: "No te preocupes / no hay problema", phonetic: "/noʊ ˈwɜːriz/", ex: "Sorry for the delay. — No worries!" },
+  { id: "e8", cat: "everyday", en: "It's up to you", es: "Depende de ti / tú decides", phonetic: "/ɪts ʌp tə juː/", ex: "Where should we eat? — It's up to you." },
+  { id: "e9", cat: "everyday", en: "I'll think about it", es: "Lo pensaré", phonetic: "/aɪl θɪŋk əˈbaʊt ɪt/", ex: "That's a good offer, I'll think about it." },
+  { id: "e10", cat: "everyday", en: "What do you mean?", es: "¿Qué quieres decir?", phonetic: "/wʌt də juː miːn/", ex: "What do you mean by that?" },
+  { id: "e11", cat: "everyday", en: "I'm just kidding", es: "Solo estoy bromeando", phonetic: "/aɪm dʒʌst ˈkɪdɪŋ/", ex: "Relax, I'm just kidding!" },
+  { id: "e12", cat: "everyday", en: "Take your time", es: "Tómate tu tiempo", phonetic: "/teɪk jʊər taɪm/", ex: "There's no rush, take your time." },
+  { id: "e13", cat: "everyday", en: "By the way", es: "Por cierto / a propósito", phonetic: "/baɪ ðə weɪ/", ex: "By the way, did you see the message?" },
+  { id: "e14", cat: "everyday", en: "Let me know", es: "Avísame / déjame saber", phonetic: "/lɛt mi noʊ/", ex: "Let me know when you get home." },
+  { id: "e15", cat: "everyday", en: "That's awesome", es: "Eso es genial", phonetic: "/ðæts ˈɔːsəm/", ex: "You passed the exam? That's awesome!" },
+  { id: "e16", cat: "everyday", en: "I'm sorry to hear that", es: "Lamento escuchar eso", phonetic: "/aɪm ˈsɑːri tə hɪr ðæt/", ex: "I'm sorry to hear that you're sick." },
+  { id: "e17", cat: "everyday", en: "Nice to meet you", es: "Mucho gusto en conocerte", phonetic: "/naɪs tə miːt juː/", ex: "Hi, I'm Carlos. Nice to meet you!" },
+  { id: "e18", cat: "everyday", en: "Long time no see", es: "Cuánto tiempo sin verte", phonetic: "/lɔːŋ taɪm noʊ siː/", ex: "Hey! Long time no see." },
+  { id: "e19", cat: "everyday", en: "I'm not sure", es: "No estoy seguro", phonetic: "/aɪm nɑːt ʃʊr/", ex: "I'm not sure if I can make it today." },
+  { id: "e20", cat: "everyday", en: "Hold on a second", es: "Espera un segundo", phonetic: "/hoʊld ɑːn ə ˈsɛkənd/", ex: "Hold on a second, I'll be right there." },
+  // Work & Tech (20)
+  { id: "w1", cat: "work", en: "Follow up", es: "Hacer seguimiento", phonetic: "/ˈfɑːloʊ ʌp/", ex: "I'll follow up with you tomorrow morning." },
+  { id: "w2", cat: "work", en: "Troubleshoot", es: "Diagnosticar / solucionar problemas", phonetic: "/ˈtrʌbəlʃuːt/", ex: "Let's troubleshoot this issue step by step." },
+  { id: "w3", cat: "work", en: "Keep me posted", es: "Mantenme al tanto", phonetic: "/kiːp mi ˈpoʊstɪd/", ex: "Please keep me posted on the deployment." },
+  { id: "w4", cat: "work", en: "Walk me through it", es: "Explícamelo paso a paso", phonetic: "/wɔːk mi θruː ɪt/", ex: "Can you walk me through the architecture?" },
+  { id: "w5", cat: "work", en: "On the same page", es: "En sintonía / de acuerdo", phonetic: "/ɑːn ðə seɪm peɪdʒ/", ex: "Let's make sure we're all on the same page." },
+  { id: "w6", cat: "work", en: "Bandwidth", es: "Capacidad / tiempo disponible", phonetic: "/ˈbændwɪdθ/", ex: "I don't have the bandwidth for another task today." },
+  { id: "w7", cat: "work", en: "Reach out", es: "Contactar / escribir", phonetic: "/riːtʃ aʊt/", ex: "Feel free to reach out if you have questions." },
+  { id: "w8", cat: "work", en: "Loop someone in", es: "Incluir a alguien (en correo o reunión)", phonetic: "/luːp ˈsʌmwʌn ɪn/", ex: "I'll loop the engineering team in on this thread." },
+  { id: "w9", cat: "work", en: "Touch base", es: "Ponerse al día brevemente", phonetic: "/tʌtʃ beɪs/", ex: "Let's touch base next Monday." },
+  { id: "w10", cat: "work", en: "Workaround", es: "Solución temporal", phonetic: "/ˈwɜːrkəraʊnd/", ex: "We have a workaround while we fix the root cause." },
+  { id: "w11", cat: "work", en: "Root cause", es: "Causa raíz", phonetic: "/ruːt kɔːz/", ex: "We found the root cause of the latency spike." },
+  { id: "w12", cat: "work", en: "Wrap up", es: "Concluir / finalizar", phonetic: "/ræp ʌp/", ex: "Let's wrap up the meeting in five minutes." },
+  { id: "w13", cat: "work", en: "Push back", es: "Postergar / objetar", phonetic: "/pʊʃ bæk/", ex: "Can we push back the deadline by two days?" },
+  { id: "w14", cat: "work", en: "On my end", es: "Por mi parte / de mi lado", phonetic: "/ɑːn maɪ ɛnd/", ex: "Everything looks good on my end." },
+  { id: "w15", cat: "work", en: "Take a look", es: "Echar un vistazo / revisar", phonetic: "/teɪk ə lʊk/", ex: "Could you take a look at this error log?" },
+  { id: "w16", cat: "work", en: "Next steps", es: "Próximos pasos", phonetic: "/nɛkst stɛps/", ex: "Let's agree on the next steps before we leave." },
+  { id: "w17", cat: "work", en: "Out of scope", es: "Fuera del alcance", phonetic: "/aʊt əv skoʊp/", ex: "That feature is out of scope for this sprint." },
+  { id: "w18", cat: "work", en: "Get back to you", es: "Responderte más tarde", phonetic: "/ɡɛt bæk tə juː/", ex: "I'll check with the team and get back to you." },
+  { id: "w19", cat: "work", en: "ASAP", es: "Lo antes posible", phonetic: "/ˌeɪ ɛs eɪ ˈpiː/", ex: "Please send the updated report ASAP." },
+  { id: "w20", cat: "work", en: "Heads up", es: "Aviso previo", phonetic: "/hɛdz ʌp/", ex: "Just a heads up, the server will restart tonight." },
+  // Travel (20)
+  { id: "t1", cat: "travel", en: "Boarding pass", es: "Pase de abordar", phonetic: "/ˈbɔːrdɪŋ pæs/", ex: "Please have your boarding pass ready." },
+  { id: "t2", cat: "travel", en: "Window seat", es: "Asiento junto a la ventana", phonetic: "/ˈwɪndoʊ siːt/", ex: "I'd prefer a window seat, please." },
+  { id: "t3", cat: "travel", en: "Check out", es: "Salir del hotel / pagar la cuenta", phonetic: "/tʃɛk aʊt/", ex: "What time do we need to check out?" },
+  { id: "t4", cat: "travel", en: "Carry-on bag", es: "Equipaje de mano", phonetic: "/ˈkæri ɑːn bæɡ/", ex: "Is this carry-on bag within the weight limit?" },
+  { id: "t5", cat: "travel", en: "Delayed flight", es: "Vuelo retrasado", phonetic: "/dɪˈleɪd flaɪt/", ex: "Our flight is delayed by two hours." },
+  { id: "t6", cat: "travel", en: "How far is it?", es: "¿Qué tan lejos está?", phonetic: "/haʊ fɑːr ɪz ɪt/", ex: "How far is the station from the hotel?" },
+  { id: "t7", cat: "travel", en: "Aisle seat", es: "Asiento de pasillo", phonetic: "/aɪl siːt/", ex: "Do you have an aisle seat available?" },
+  { id: "t8", cat: "travel", en: "Round-trip ticket", es: "Boleto de ida y vuelta", phonetic: "/raʊnd trɪp ˈtɪkɪt/", ex: "I booked a round-trip ticket to New York." },
+  { id: "t9", cat: "travel", en: "Baggage claim", es: "Reclamo de equipaje", phonetic: "/ˈbæɡɪdʒ kleɪm/", ex: "Meet me near the baggage claim area." },
+  { id: "t10", cat: "travel", en: "Where is the gate?", es: "¿Dónde está la puerta de embarque?", phonetic: "/wɛr ɪz ðə ɡeɪt/", ex: "Excuse me, where is gate B12?" },
+  { id: "t11", cat: "travel", en: "Check in", es: "Registrarse (vuelo u hotel)", phonetic: "/tʃɛk ɪn/", ex: "You can check in online 24 hours before." },
+  { id: "t12", cat: "travel", en: "Missed my flight", es: "Perdí mi vuelo", phonetic: "/mɪst maɪ flaɪt/", ex: "I missed my flight due to heavy traffic." },
+  { id: "t13", cat: "travel", en: "Is breakfast included?", es: "¿El desayuno está incluido?", phonetic: "/ɪz ˈbrɛkfəst ɪnˈkluːdɪd/", ex: "Is breakfast included in the room rate?" },
+  { id: "t14", cat: "travel", en: "Can I pay by card?", es: "¿Puedo pagar con tarjeta?", phonetic: "/kæn aɪ peɪ baɪ kɑːrd/", ex: "Can I pay by card or cash only?" },
+  { id: "t15", cat: "travel", en: "The check, please", es: "La cuenta, por favor", phonetic: "/ðə tʃɛk pliːz/", ex: "Excuse me, could we have the check, please?" },
+  { id: "t16", cat: "travel", en: "How much is this?", es: "¿Cuánto cuesta esto?", phonetic: "/haʊ mʌtʃ ɪz ðɪs/", ex: "How much is this jacket?" },
+  { id: "t17", cat: "travel", en: "I'm lost", es: "Estoy perdido", phonetic: "/aɪm lɔːst/", ex: "I'm lost, could you show me on the map?" },
+  { id: "t18", cat: "travel", en: "Turn left / right", es: "Gira a la izquierda / derecha", phonetic: "/tɜːrn lɛft raɪt/", ex: "Turn left at the next traffic light." },
+  { id: "t19", cat: "travel", en: "Straight ahead", es: "Todo recto / derecho", phonetic: "/streɪt əˈhɛd/", ex: "The museum is straight ahead." },
+  { id: "t20", cat: "travel", en: "Have a safe trip", es: "Que tengas un buen viaje", phonetic: "/hæv ə seɪf trɪp/", ex: "Goodbye! Have a safe trip." },
+  // Idioms (20)
+  { id: "i1", cat: "idioms", en: "Break a leg", es: "¡Mucha suerte!", phonetic: "/breɪk ə lɛɡ/", ex: "You'll do great in the interview. Break a leg!" },
+  { id: "i2", cat: "idioms", en: "Piece of cake", es: "Pan comido", phonetic: "/piːs əv keɪk/", ex: "That exam was a piece of cake." },
+  { id: "i3", cat: "idioms", en: "Call it a day", es: "Terminar por hoy", phonetic: "/kɔːl ɪt ə deɪ/", ex: "We've done enough. Let's call it a day." },
+  { id: "i4", cat: "idioms", en: "Under the weather", es: "Sentirse mal / indispuesto", phonetic: "/ˈʌndər ðə ˈwɛðər/", ex: "I'm feeling a bit under the weather today." },
+  { id: "i5", cat: "idioms", en: "Bite the bullet", es: "Afrontar algo difícil", phonetic: "/baɪt ðə ˈbʊlɪt/", ex: "I'll bite the bullet and finish the report." },
+  { id: "i6", cat: "idioms", en: "Once in a blue moon", es: "De vez en cuando / casi nunca", phonetic: "/wʌns ɪn ə bluː muːn/", ex: "I eat fast food once in a blue moon." },
+  { id: "i7", cat: "idioms", en: "Hit the nail on the head", es: "Dar en el clavo", phonetic: "/hɪt ðə neɪl ɑːn ðə hɛd/", ex: "You hit the nail on the head with that diagnosis." },
+  { id: "i8", cat: "idioms", en: "Better late than never", es: "Más vale tarde que nunca", phonetic: "/ˈbɛtər leɪt ðæn ˈnɛvər/", ex: "You finally finished it—better late than never!" },
+  { id: "i9", cat: "idioms", en: "Cost an arm and a leg", es: "Costar un ojo de la cara", phonetic: "/kɔːst ən ɑːrm ænd ə lɛɡ/", ex: "That laptop cost an arm and a leg." },
+  { id: "i10", cat: "idioms", en: "Cut to the chase", es: "Ir al grano", phonetic: "/kʌt tə ðə tʃeɪs/", ex: "We don't have much time, let's cut to the chase." },
+  { id: "i11", cat: "idioms", en: "So far so good", es: "Hasta ahora todo bien", phonetic: "/soʊ fɑːr soʊ ɡʊd/", ex: "How's the new job? — So far so good." },
+  { id: "i12", cat: "idioms", en: "Speak of the devil", es: "Hablando del rey de Roma", phonetic: "/spiːk əv ðə ˈdɛvəl/", ex: "Speak of the devil, here comes Mark." },
+  { id: "i13", cat: "idioms", en: "Wrap your head around", es: "Lograr entender algo complejo", phonetic: "/ræp jʊər hɛd əˈraʊnd/", ex: "It's hard to wrap my head around this bug." },
+  { id: "i14", cat: "idioms", en: "Go the extra mile", es: "Hacer un esfuerzo adicional", phonetic: "/ɡoʊ ði ˈɛkstrə maɪl/", ex: "She always goes the extra mile for customers." },
+  { id: "i15", cat: "idioms", en: "In the long run", es: "A largo plazo", phonetic: "/ɪn ðə lɔːŋ rʌn/", ex: "It's cheaper in the long run." },
+  { id: "i16", cat: "idioms", en: "Get out of hand", es: "Salirse de control", phonetic: "/ɡɛt aʊt əv hænd/", ex: "Things quickly got out of hand." },
+  { id: "i17", cat: "idioms", en: "On the fence", es: "Indeciso / sin decidirse", phonetic: "/ɑːn ðə fɛns/", ex: "I'm still on the fence about buying it." },
+  { id: "i18", cat: "idioms", en: "A blessing in disguise", es: "No hay mal que por bien no venga", phonetic: "/ə ˈblɛsɪŋ ɪn dɪsˈɡaɪz/", ex: "Losing that job was a blessing in disguise." },
+  { id: "i19", cat: "idioms", en: "Time flies", es: "El tiempo vuela", phonetic: "/taɪm flaɪz/", ex: "Time flies when you're having fun." },
+  { id: "i20", cat: "idioms", en: "No pain, no gain", es: "Sin esfuerzo no hay recompensa", phonetic: "/noʊ peɪn noʊ ɡeɪn/", ex: "Keep training hard—no pain, no gain!" }
+];
+
+const SPEAKING_PHRASES = [
+  // Everyday (6)
+  { cat: "everyday", en: "Could you repeat that a little slower, please?", es: "¿Podrías repetir eso un poco más despacio, por favor?" },
+  { cat: "everyday", en: "I'm looking forward to meeting you soon.", es: "Estoy deseando conocerte pronto." },
+  { cat: "everyday", en: "That sounds like a really great idea.", es: "Eso suena como una muy buena idea." },
+  { cat: "everyday", en: "No worries, take your time and let me know.", es: "No te preocupes, tómate tu tiempo y me avisas." },
+  { cat: "everyday", en: "How has your week been going so far?", es: "¿Cómo ha ido tu semana hasta ahora?" },
+  { cat: "everyday", en: "By the way, thank you so much for your help.", es: "Por cierto, muchas gracias por tu ayuda." },
+  // Work & Tech (6)
+  { cat: "work", en: "Let me share my screen and walk you through the logs.", es: "Déjame compartir mi pantalla y te explico los registros." },
+  { cat: "work", en: "I'll follow up with a summary email after the call.", es: "Haré seguimiento con un correo resumen después de la llamada." },
+  { cat: "work", en: "Could we schedule a quick call to troubleshoot this?", es: "¿Podríamos agendar una llamada rápida para diagnosticar esto?" },
+  { cat: "work", en: "Everything looks good on my end, please verify on yours.", es: "Todo se ve bien por mi parte, por favor verifica en la tuya." },
+  { cat: "work", en: "We have a temporary workaround while we find the root cause.", es: "Tenemos una solución temporal mientras encontramos la causa raíz." },
+  { cat: "work", en: "Let's wrap up this meeting and agree on the next steps.", es: "Terminemos esta reunión y acordemos los próximos pasos." },
+  // Travel (4)
+  { cat: "travel", en: "Excuse me, where is the nearest subway station?", es: "Disculpe, ¿dónde está la estación de metro más cercana?" },
+  { cat: "travel", en: "I have a reservation under my name.", es: "Tengo una reservación a mi nombre." },
+  { cat: "travel", en: "Could I have a window seat if one is available?", es: "¿Podría tener un asiento de ventana si hay alguno disponible?" },
+  { cat: "travel", en: "Excuse me, could we have the check, please?", es: "Disculpe, ¿nos puede traer la cuenta, por favor?" },
+  // Idioms (4)
+  { cat: "idioms", en: "It's been a long day, let's call it a day.", es: "Ha sido un día largo, terminemos por hoy." },
+  { cat: "idioms", en: "So far so good, everything is running smoothly.", es: "Hasta ahora todo bien, todo está funcionando sin problemas." },
+  { cat: "idioms", en: "We don't have much time, so let's cut to the chase.", es: "No tenemos mucho tiempo, así que vayamos al grano." },
+  { cat: "idioms", en: "You hit the nail on the head with that explanation.", es: "Diste en el clavo con esa explicación." }
+];
+
+// ===================== STATE =====================
+const STORAGE_KEY = "wordrise_state_v1";
+const SRS_INTERVALS_HOURS = [0, 4, 24, 72, 168, 336];
+
+function defaultState() {
+  return {
+    lang: "es",
+    xp: 0,
+    dailyXp: 0,
+    streak: 1,
+    lastDate: new Date().toISOString().slice(0, 10),
+    sessionSize: 5,
+    srs: {} // wordId -> { level: 0..5, nextReview: timestamp }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    const today = new Date().toISOString().slice(0, 10);
+    if (s.lastDate !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      s.streak = (s.lastDate === yesterday) ? (s.streak || 0) + 1 : 1;
+      s.dailyXp = 0;
+      s.lastDate = today;
+    }
+    return { ...defaultState(), ...s };
+  } catch {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  state.dailyXp += amount;
+  saveState();
+  updateHeaderStats();
+}
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+}
+
+function toggleLang() {
+  state.lang = state.lang === "es" ? "en" : "es";
+  document.documentElement.lang = state.lang;
+  saveState();
+  applyI18n();
+  renderDashboard();
+  populateSelects();
+  renderDictionary();
+  renderSpeakingCard();
+}
+
+function applyI18n() {
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    el.textContent = t(key);
+  });
+  document.getElementById("dict-search").placeholder = t("search_placeholder");
+  document.getElementById("lang-btn").textContent = state.lang === "es" ? "🌐 Español → EN" : "🌐 English → ES";
+}
+
+function updateHeaderStats() {
+  document.getElementById("stat-xp").textContent = state.xp;
+  document.getElementById("stat-streak").textContent = state.streak;
+  document.getElementById("daily-xp").textContent = state.dailyXp;
+  const pct = Math.min(100, Math.round((state.dailyXp / 100) * 100));
+  document.getElementById("daily-fill").style.width = pct + "%";
+}
+
+function switchView(viewId) {
+  stopSpeedTimer();
+  stopRecognition();
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + viewId).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-view") === viewId);
+  });
+  if (viewId === "dashboard") renderDashboard();
+  if (viewId === "speed") renderSpeedStart();
+  if (viewId === "speaking") renderSpeakingCard();
+  if (viewId === "dictionary") renderDictionary();
+}
+
+// ===================== SPEECH (TTS) =====================
+function speakText(text, rate = 1.0) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = rate;
+  const voices = window.speechSynthesis.getVoices();
+  const enVoice = voices.find(v => v.lang.startsWith("en-US")) || voices.find(v => v.lang.startsWith("en"));
+  if (enVoice) u.voice = enVoice;
+  window.speechSynthesis.speak(u);
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const grid = document.getElementById("categories-grid");
+  const now = Date.now();
+  grid.innerHTML = CATEGORIES.map(cat => {
+    const words = VOCAB.filter(w => w.cat === cat.id);
+    const mastered = words.filter(w => (state.srs[w.id]?.level || 0) >= 4).length;
+    const due = words.filter(w => (state.srs[w.id]?.nextReview || 0) <= now).length;
+    const pct = Math.round((mastered / words.length) * 100);
+    return `
+      <div class="card cat-card">
+        <div class="cat-header">
+          <div class="cat-icon">${cat.icon}</div>
+          <div>
+            <div class="cat-title">${t(cat.titleKey)}</div>
+            <div class="cat-sub">${t(cat.subKey)}</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); margin-bottom:5px;">
+            <span>${mastered}/${words.length} ${t("mastered")}</span>
+            <span>${due} ${t("due_now")}</span>
+          </div>
+          <div class="progress-track" style="height:8px;">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <div class="cat-actions">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="startStudy('${cat.id}')">${due > 0 ? t("review_btn") : t("learn_btn")}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function resetProgress() {
+  if (!confirm(t("reset_confirm"))) return;
+  const lang = state.lang;
+  state = defaultState();
+  state.lang = lang;
+  saveState();
+  updateHeaderStats();
+  renderDashboard();
+}
+
+// ===================== STUDY SESSION (SRS) =====================
+let studyQueue = [];
+let studyIndex = 0;
+
+function updateSessionSize(val) {
+  state.sessionSize = val === "all" ? "all" : parseInt(val, 10);
+  saveState();
+}
+
+function startStudy(catId) {
+  const now = Date.now();
+  let words = VOCAB.filter(w => w.cat === catId);
+  // Prioritize due words and level 0 (new) words first
+  words.sort((a, b) => {
+    const aDue = (state.srs[a.id]?.nextReview || 0) <= now ? 0 : 1;
+    const bDue = (state.srs[b.id]?.nextReview || 0) <= now ? 0 : 1;
+    if (aDue !== bDue) return aDue - bDue;
+    const aLvl = state.srs[a.id]?.level || 0;
+    const bLvl = state.srs[b.id]?.level || 0;
+    return aLvl - bLvl;
+  });
+  if (state.sessionSize !== "all") {
+    const limit = parseInt(state.sessionSize, 10) || 5;
+    words = words.slice(0, limit);
+  }
+  studyQueue = words.flatMap(w => {
+    const lvl = state.srs[w.id]?.level || 0;
+    if (lvl === 0) return [{ word: w, type: "intro" }, { word: w, type: "mc_es" }];
+    if (lvl < 3) return [{ word: w, type: "mc_en" }];
+    return [{ word: w, type: "type" }];
+  });
+  studyIndex = 0;
+  switchView("study");
+  renderStudyStep();
+}
+
+function updateSrs(wordId, correct) {
+  const cur = state.srs[wordId] || { level: 0, nextReview: 0 };
+  cur.level = correct ? Math.min(5, cur.level + 1) : Math.max(1, cur.level - 1);
+  cur.nextReview = Date.now() + SRS_INTERVALS_HOURS[cur.level] * 3600000;
+  state.srs[wordId] = cur;
+  saveState();
+}
+
+function renderStudyStep() {
+  const card = document.getElementById("study-card");
+  if (studyIndex >= studyQueue.length) {
+    document.getElementById("study-progress").textContent = "✓";
+    document.getElementById("study-fill").style.width = "100%";
+    card.innerHTML = `
+      <div style="text-align:center; padding:20px 0;">
+        <h2 style="margin-bottom:8px;">${t("session_done")}</h2>
+        <p style="color:var(--muted); margin-bottom:20px;">${t("session_desc")}</p>
+        <button class="btn btn-primary" onclick="switchView('dashboard')">${t("back_btn")}</button>
+      </div>
+    `;
+    return;
+  }
+
+  const item = studyQueue[studyIndex];
+  const w = item.word;
+  document.getElementById("study-progress").textContent = `${studyIndex + 1} / ${studyQueue.length}`;
+  document.getElementById("study-fill").style.width = Math.round((studyIndex / studyQueue.length) * 100) + "%";
+
+  if (item.type === "intro") {
+    speakText(w.en, 0.95);
+    card.innerHTML = `
+      <div style="text-align:center; font-size:0.82rem; font-weight:700; color:var(--accent); text-transform:uppercase;">${t("new_word")}</div>
+      <div class="word-big">${w.en}</div>
+      <div class="phonetic">${w.phonetic}</div>
+      <div class="meaning-big">${w.es}</div>
+      <div class="audio-row">
+        <button class="btn btn-secondary btn-sm" onclick="speakText('${w.en.replace(/'/g, "\\'")}', 1)">${t("listen_normal")}</button>
+        <button class="btn btn-secondary btn-sm" onclick="speakText('${w.en.replace(/'/g, "\\'")}', 0.72)">${t("listen_slow")}</button>
+      </div>
+      <div class="example-box"><strong>${t("example")}:</strong> ${w.ex}</div>
+      <button class="btn btn-primary" style="width:100%;" onclick="nextStudyStep()">${t("got_it")}</button>
+    `;
+  } else if (item.type === "mc_es" || item.type === "mc_en") {
+    const isToEs = item.type === "mc_es";
+    if (isToEs) speakText(w.en, 0.95);
+    const distractors = VOCAB.filter(x => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    const opts = [w, ...distractors].sort(() => Math.random() - 0.5);
+    card.innerHTML = `
+      <div style="text-align:center; color:var(--muted); font-size:0.9rem;">${isToEs ? t("choose_meaning") : t("choose_english")}</div>
+      <div class="word-big">${isToEs ? w.en : w.es}</div>
+      ${isToEs ? `<div class="audio-row"><button class="btn btn-secondary btn-sm" onclick="speakText('${w.en.replace(/'/g, "\\'")}', 1)">${t("listen_normal")}</button></div>` : ""}
+      <div class="options-grid">
+        ${opts.map(o => `
+          <button class="opt-btn" onclick="checkMc(this, '${o.id}', '${w.id}', ${isToEs})">${isToEs ? o.es : o.en}</button>
+        `).join("")}
+      </div>
+      <div id="study-feedback"></div>
+    `;
+  } else if (item.type === "type") {
+    card.innerHTML = `
+      <div style="text-align:center; color:var(--muted); font-size:0.9rem;">${t("type_english")}</div>
+      <div class="meaning-big" style="margin-top:12px;">${w.es}</div>
+      <input type="text" id="type-input" class="text-input" placeholder="English..." onkeydown="if(event.key==='Enter') checkType('${w.id}')" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn btn-secondary" onclick="showHint('${w.en.replace(/'/g, "\\'")}')">${t("hint_btn")}</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="checkType('${w.id}')">${t("check_btn")}</button>
+      </div>
+      <div id="study-feedback"></div>
+    `;
+    setTimeout(() => document.getElementById("type-input")?.focus(), 50);
+  }
+}
+
+function checkMc(btn, chosenId, correctId, isToEs) {
+  const btns = document.querySelectorAll("#study-card .opt-btn");
+  btns.forEach(b => b.disabled = true);
+  const w = VOCAB.find(x => x.id === correctId);
+  const ok = chosenId === correctId;
+  btn.classList.add(ok ? "correct" : "wrong");
+  if (!isToEs) speakText(w.en, 0.95);
+  updateSrs(correctId, ok);
+  if (ok) addXP(10);
+  document.getElementById("study-feedback").innerHTML = `
+    <div class="feedback ${ok ? "ok" : "err"}">${ok ? t("correct_msg") : `${t("wrong_msg")} ${isToEs ? w.es : w.en}`}</div>
+    <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="nextStudyStep()">${t("got_it")}</button>
+  `;
+}
+
+function showHint(en) {
+  const inp = document.getElementById("type-input");
+  const cur = inp.value.length;
+  inp.value = en.slice(0, Math.min(en.length, cur + 2));
+  inp.focus();
+}
+
+function checkType(wordId) {
+  const w = VOCAB.find(x => x.id === wordId);
+  const val = (document.getElementById("type-input").value || "").trim().toLowerCase();
+  const target = w.en.toLowerCase().replace(/[?.!,]/g, "");
+  const cleanVal = val.replace(/[?.!,]/g, "");
+  const ok = cleanVal === target;
+  speakText(w.en, 0.95);
+  updateSrs(wordId, ok);
+  if (ok) addXP(10);
+  document.getElementById("study-feedback").innerHTML = `
+    <div class="feedback ${ok ? "ok" : "err"}">${ok ? t("correct_msg") : `${t("wrong_msg")} ${w.en}`}</div>
+    <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="nextStudyStep()">${t("got_it")}</button>
+  `;
+}
+
+function nextStudyStep() {
+  studyIndex++;
+  renderStudyStep();
+}
+
+// ===================== SPEED REVIEW =====================
+let speedTimer = null;
+let speedHearts = 3;
+let speedScore = 0;
+let speedTimeLeft = 100;
+
+function stopSpeedTimer() {
+  if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
+}
+
+function renderSpeedStart() {
+  stopSpeedTimer();
+  document.getElementById("speed-card").innerHTML = `
+    <div style="text-align:center; padding:18px 0;">
+      <h2 style="margin-bottom:8px;">${t("speed_title")}</h2>
+      <p style="color:var(--muted); margin-bottom:20px;">${t("speed_desc")}</p>
+      <button class="btn btn-primary" onclick="startSpeed()">${t("start_speed")}</button>
+    </div>
+  `;
+}
+
+function startSpeed() {
+  speedHearts = 3;
+  speedScore = 0;
+  nextSpeedQ();
+}
+
+function nextSpeedQ() {
+  stopSpeedTimer();
+  if (speedHearts <= 0) {
+    document.getElementById("speed-card").innerHTML = `
+      <div style="text-align:center; padding:18px 0;">
+        <h2 style="margin-bottom:8px;">${t("game_over")}</h2>
+        <div class="word-big">${speedScore}</div>
+        <p style="color:var(--muted); margin-bottom:20px;">${t("score_label")}</p>
+        <button class="btn btn-primary" onclick="startSpeed()">${t("start_speed")}</button>
+      </div>
+    `;
+    return;
+  }
+  const w = VOCAB[Math.floor(Math.random() * VOCAB.length)];
+  const distractors = VOCAB.filter(x => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3);
+  const opts = [w, ...distractors].sort(() => Math.random() - 0.5);
+  speedTimeLeft = 100;
+  document.getElementById("speed-card").innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-weight:700;">
+      <span>${"❤️".repeat(speedHearts)}${"🖤".repeat(3 - speedHearts)}</span>
+      <span>${t("score_label")}: ${speedScore}</span>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="speed-fill"></div></div>
+    <div class="word-big">${w.en}</div>
+    <div class="options-grid">
+      ${opts.map(o => `<button class="opt-btn" onclick="answerSpeed('${o.id}', '${w.id}')">${o.es}</button>`).join("")}
+    </div>
+  `;
+  speedTimer = setInterval(() => {
+    speedTimeLeft -= 1;
+    const fill = document.getElementById("speed-fill");
+    if (fill) fill.style.width = speedTimeLeft + "%";
+    if (speedTimeLeft <= 0) {
+      speedHearts--;
+      nextSpeedQ();
+    }
+  }, 100);
+}
+
+function answerSpeed(chosenId, correctId) {
+  stopSpeedTimer();
+  if (chosenId === correctId) {
+    speedScore++;
+    addXP(5);
+  } else {
+    speedHearts--;
+  }
+  nextSpeedQ();
+}
+
+// ===================== SPEAKING LAB =====================
+let spkList = [...SPEAKING_PHRASES];
+let spkIndex = 0;
+let currentSpk = spkList[0];
+let recognition = null;
+let isListening = false;
+
+function populateSelects() {
+  const spkSel = document.getElementById("speaking-cat");
+  const dictSel = document.getElementById("dict-cat");
+  const opts = `<option value="all">${t("all_categories")}</option>` +
+    CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${t(c.titleKey)}</option>`).join("");
+  const prevSpk = spkSel.value || "all";
+  const prevDict = dictSel.value || "all";
+  spkSel.innerHTML = opts;
+  dictSel.innerHTML = opts;
+  spkSel.value = prevSpk;
+  dictSel.value = prevDict;
+}
+
+function loadSpeakingPhrase() {
+  const cat = document.getElementById("speaking-cat").value;
+  spkList = cat === "all" ? [...SPEAKING_PHRASES] : SPEAKING_PHRASES.filter(p => p.cat === cat);
+  spkIndex = 0;
+  renderSpeakingCard();
+}
+
+function renderSpeakingCard() {
+  currentSpk = spkList[spkIndex] || SPEAKING_PHRASES[0];
+  document.getElementById("spk-phrase").textContent = currentSpk.en;
+  document.getElementById("spk-translation").textContent = currentSpk.es;
+  document.getElementById("spk-result").style.display = "none";
+  document.getElementById("mic-status").textContent = t("mic_ready");
+}
+
+function prevSpeakingPhrase() {
+  spkIndex = (spkIndex - 1 + spkList.length) % spkList.length;
+  renderSpeakingCard();
+}
+
+function nextSpeakingPhrase() {
+  spkIndex = (spkIndex + 1) % spkList.length;
+  renderSpeakingCard();
+}
+
+function stopRecognition() {
+  if (recognition && isListening) {
+    try { recognition.stop(); } catch {}
+  }
+  isListening = false;
+  document.getElementById("mic-btn")?.classList.remove("listening");
+}
+
+function toggleRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById("mic-status").textContent = t("mic_unsupported");
+    return;
+  }
+  if (isListening) {
+    stopRecognition();
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById("mic-btn").classList.add("listening");
+    document.getElementById("mic-status").textContent = t("mic_listening");
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    evaluateSpeaking(transcript);
+  };
+  recognition.onerror = (e) => {
+    const details = {
+      "not-allowed": state.lang === "es"
+        ? "Permiso denegado o bloqueado por origen local (usa https:// o http://localhost)."
+        : "Permission denied or blocked by local file origin (use https:// or http://localhost).",
+      "audio-capture": state.lang === "es"
+        ? "No se detectó micrófono disponible."
+        : "No available microphone was detected.",
+      "no-speech": state.lang === "es"
+        ? "No se detectó voz; intenta hablar más cerca."
+        : "No speech detected; try speaking closer.",
+      "network": state.lang === "es"
+        ? "Error de red en el servicio de voz de Chrome."
+        : "Network error in Chrome's speech recognition service."
+    };
+    document.getElementById("mic-status").textContent =
+      details[e.error] || `${t("mic_error")} (${e.error})`;
+  };
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById("mic-btn").classList.remove("listening");
+    document.getElementById("mic-status").textContent = t("mic_ready");
+  };
+  recognition.start();
+}
+
+function normalizeWords(s) {
+  return s.toLowerCase().replace(/[^a-z0-9\s']/g, "").split(/\s+/).filter(Boolean);
+}
+
+function evaluateSpeaking(transcript) {
+  const targetWords = normalizeWords(currentSpk.en);
+  const spokenSet = new Set(normalizeWords(transcript));
+  let matched = 0;
+  const chips = targetWords.map(w => {
+    const ok = spokenSet.has(w);
+    if (ok) matched++;
+    return `<span class="chip ${ok ? "match" : "miss"}">${w}</span>`;
+  }).join("");
+  const acc = Math.round((matched / Math.max(1, targetWords.length)) * 100);
+  document.getElementById("spk-transcript").textContent = `"${transcript}"`;
+  document.getElementById("spk-chips").innerHTML = chips;
+  const box = document.getElementById("spk-score-box");
+  if (acc >= 75) {
+    box.className = "feedback ok";
+    box.textContent = `${t("accuracy")}: ${acc}% — ${t("great_job")}`;
+    addXP(15);
+  } else {
+    box.className = "feedback warn";
+    box.textContent = `${t("accuracy")}: ${acc}% — ${t("keep_practicing")}`;
+  }
+  document.getElementById("spk-result").style.display = "block";
+}
+
+// ===================== DICTIONARY =====================
+function renderDictionary() {
+  const q = (document.getElementById("dict-search").value || "").toLowerCase();
+  const cat = document.getElementById("dict-cat").value || "all";
+  const items = VOCAB.filter(w => {
+    const okCat = cat === "all" || w.cat === cat;
+    const okQ = !q || w.en.toLowerCase().includes(q) || w.es.toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+  document.getElementById("dict-list").innerHTML = items.map(w => {
+    const lvl = state.srs[w.id]?.level || 0;
+    return `
+      <div class="dict-item">
+        <div>
+          <strong>${w.en}</strong> <span style="color:var(--muted); font-size:0.85rem;">${w.phonetic}</span>
+          <div style="font-size:0.9rem; color:var(--muted);">${w.es}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="lvl-badge ${lvl >= 4 ? "mastered" : ""}">${t("level")} ${lvl}/5</span>
+          <button class="btn btn-secondary btn-sm" onclick="speakText('${w.en.replace(/'/g, "\\'")}', 0.95)">🔊</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ===================== INIT =====================
+applyI18n();
+updateHeaderStats();
+populateSelects();
+renderDashboard();
+renderDictionary();
+const ssEl = document.getElementById("session-size");
+if (ssEl) ssEl.value = String(state.sessionSize || 5);
+renderSpeakingCard();
+</script>
+</body>
+</html>
