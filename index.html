@@ -431,6 +431,84 @@
       color: var(--text);
     }
     .lvl-badge.mastered { background: var(--success-bg); color: #166534; }
+
+    /* Global stats summary */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mini-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .mini-stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .fav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      transition: 0.15s;
+    }
+    .fav-btn:hover { background: #fef3c7; border-color: #f59e0b; }
+    .fav-btn.active { background: #fef3c7; border-color: #f59e0b; }
+    .goals-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .goals-box summary {
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .goals-box ul {
+      margin: 8px 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mistakes-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .mistake-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -486,6 +564,25 @@
       </div>
     </div>
 
+    <div class="stats-row" id="global-stats">
+      <div class="mini-stat">
+        <span class="mini-stat-val" id="stat-bank">0</span>
+        <span class="mini-stat-label" data-i18n="stat_bank_label">Expresiones en banco</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-val" id="stat-mastered">0</span>
+        <span class="mini-stat-label" data-i18n="stat_mastered_label">Dominadas (SRS ≥ 4)</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-val" id="stat-favorites">0</span>
+        <span class="mini-stat-label" data-i18n="stat_favorites_label">Favoritos</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-val" id="stat-mistakes">0</span>
+        <span class="mini-stat-label" data-i18n="stat_mistakes_label">Errores registrados</span>
+      </div>
+    </div>
+
     <div class="grid" id="categories-grid"></div>
   </section>
 
@@ -529,6 +626,18 @@
           <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;" data-i18n="speaking_desc">
             Escucha la frase en inglés, presiona el micrófono y repítela en voz alta. Chrome evaluará tu precisión y actualizará tu SRS.
           </p>
+
+          <details class="goals-box">
+            <summary data-i18n="speaking_goals_title">🎯 6 objetivos para hablar con más fluidez</summary>
+            <ul>
+              <li data-i18n="goal_1">Hablar lentamente (Speak slowly).</li>
+              <li data-i18n="goal_2">Pensar primero en palabras, después en frases y oraciones.</li>
+              <li data-i18n="goal_3">Construir conversaciones uniendo frases.</li>
+              <li data-i18n="goal_4">Hacer pausas entre frases.</li>
+              <li data-i18n="goal_5">Usar el auxiliar de la pregunta para responder (ej. Does he…? Yes, he does).</li>
+              <li data-i18n="goal_6">Practicar expresiones de relleno como <em>I mean</em> y <em>You know</em>.</li>
+            </ul>
+          </details>
 
           <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:18px; text-align:center;">
             <div style="font-size:0.78rem; font-weight:700; color:var(--accent); text-transform:uppercase; margin-bottom:4px;" id="spk-level-tag"></div>
@@ -577,6 +686,13 @@
         <select id="dict-cat" onchange="renderDictionary()"></select>
       </div>
       <div class="dict-list" id="dict-list"></div>
+      <div class="mistakes-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 style="font-size:1rem;" data-i18n="mistakes_title">⚠️ Historial de los últimos 10 errores</h3>
+          <button class="btn btn-secondary btn-sm" onclick="clearMistakes()" data-i18n="clear_mistakes_btn">Limpiar historial</button>
+        </div>
+        <div id="mistake-history"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -658,7 +774,26 @@ const I18N = {
     cat_connectors: "Expresiones y conectores",
     cat_connectors_sub: "Conectores y expresiones útiles",
     cat_grammar: "Gramática en contexto",
-    cat_grammar_sub: "Estructuras gramaticales en uso"
+    cat_grammar_sub: "Estructuras gramaticales en uso",
+    stat_bank_label: "Expresiones en banco",
+    stat_mastered_label: "Dominadas (SRS ≥ 4)",
+    stat_favorites_label: "Favoritos",
+    stat_mistakes_label: "Errores registrados",
+    speaking_goals_title: "🎯 6 objetivos para hablar con más fluidez",
+    goal_1: "Hablar lentamente (Speak slowly).",
+    goal_2: "Pensar primero en palabras, después en frases y oraciones.",
+    goal_3: "Construir conversaciones uniendo frases.",
+    goal_4: "Hacer pausas entre frases.",
+    goal_5: "Usar el auxiliar de la pregunta para responder (ej. Does he…? Yes, he does).",
+    goal_6: "Practicar expresiones de relleno como I mean y You know.",
+    mistakes_title: "⚠️ Historial de los últimos 10 errores",
+    no_mistakes: "Aún no tienes errores registrados. ¡Sigue así!",
+    clear_mistakes_btn: "Limpiar historial",
+    speed_questions_label: "Preguntas por sesión:",
+    speed_accuracy_label: "Precisión",
+    speed_timeout_msg: "Tiempo agotado",
+    spk_already_rewarded: "Ya recibiste XP/SRS hoy por esta frase (puedes seguir practicándola).",
+    extra_words_note: "Palabras extra"
   },
   en: {
     days: "days",
@@ -734,7 +869,26 @@ const I18N = {
     cat_connectors: "Expressions & Connectors",
     cat_connectors_sub: "Useful connectors and expressions",
     cat_grammar: "Grammar in Context",
-    cat_grammar_sub: "Grammar structures in use"
+    cat_grammar_sub: "Grammar structures in use",
+    stat_bank_label: "Expressions in bank",
+    stat_mastered_label: "Mastered (SRS ≥ 4)",
+    stat_favorites_label: "Favorites",
+    stat_mistakes_label: "Recorded mistakes",
+    speaking_goals_title: "🎯 6 goals to speak more fluently",
+    goal_1: "Speak slowly.",
+    goal_2: "Think in words first, then phrases and sentences.",
+    goal_3: "Build conversations by joining phrases.",
+    goal_4: "Pause between phrases.",
+    goal_5: "Use the question's auxiliary to answer (e.g. Does he…? Yes, he does).",
+    goal_6: "Practice filler expressions like I mean and You know.",
+    mistakes_title: "⚠️ Last 10 mistakes history",
+    no_mistakes: "No mistakes recorded yet. Keep it up!",
+    clear_mistakes_btn: "Clear history",
+    speed_questions_label: "Questions per session:",
+    speed_accuracy_label: "Accuracy",
+    speed_timeout_msg: "Time's up",
+    spk_already_rewarded: "You already earned XP/SRS today for this phrase (you can keep practicing).",
+    extra_words_note: "Extra words"
   }
 };
 
@@ -1047,8 +1201,59 @@ function defaultState() {
     streak: 1,
     lastDate: new Date().toISOString().slice(0, 10),
     sessionSize: 5,
-    srs: {} // wordId -> { level: 0..5, nextReview: timestamp }
+    speedSize: 10,
+    srs: {}, // wordId -> { level: 0..5, nextReview: timestamp }
+    favorites: [], // array of wordIds
+    mistakes: [], // [{ id, en, es, mode, detail, date }]
+    spkRewardDates: {} // wordId -> "YYYY-MM-DD"
   };
+}
+
+function recordMistake(wordId, mode, detail = "") {
+  const w = VOCAB.find(x => x.id === wordId);
+  if (!w) return;
+  if (!Array.isArray(state.mistakes)) state.mistakes = [];
+  state.mistakes.unshift({
+    id: w.id,
+    en: w.en,
+    es: w.es,
+    mode,
+    detail,
+    date: new Date().toISOString().slice(0, 10)
+  });
+  if (state.mistakes.length > 200) state.mistakes = state.mistakes.slice(0, 200);
+  saveState();
+  updateGlobalStats();
+}
+
+function toggleFavorite(wordId) {
+  if (!Array.isArray(state.favorites)) state.favorites = [];
+  const idx = state.favorites.indexOf(wordId);
+  if (idx >= 0) state.favorites.splice(idx, 1);
+  else state.favorites.push(wordId);
+  saveState();
+  updateGlobalStats();
+  renderDictionary();
+}
+
+function clearMistakes() {
+  state.mistakes = [];
+  saveState();
+  updateGlobalStats();
+  renderDictionary();
+}
+
+function updateGlobalStats() {
+  const bankEl = document.getElementById("stat-bank");
+  const mastEl = document.getElementById("stat-mastered");
+  const favEl = document.getElementById("stat-favorites");
+  const misEl = document.getElementById("stat-mistakes");
+  if (!bankEl) return;
+  const mastered = VOCAB.filter(w => (state.srs[w.id]?.level || 0) >= 4).length;
+  bankEl.textContent = VOCAB.length;
+  mastEl.textContent = mastered;
+  favEl.textContent = Array.isArray(state.favorites) ? state.favorites.length : 0;
+  misEl.textContent = Array.isArray(state.mistakes) ? state.mistakes.length : 0;
 }
 
 function loadState() {
@@ -1118,6 +1323,7 @@ function updateHeaderStats() {
   document.getElementById("daily-xp").textContent = state.dailyXp;
   const pct = Math.min(100, Math.round((state.dailyXp / 100) * 100));
   document.getElementById("daily-fill").style.width = pct + "%";
+  updateGlobalStats();
 }
 
 function switchView(viewId) {
@@ -1167,6 +1373,16 @@ function importBackup(event) {
       state.dailyXp = Math.max(state.dailyXp, Number(inc.dailyXp) || 0);
       state.streak = Math.max(state.streak, Number(inc.streak) || 1);
       if (inc.sessionSize !== undefined) state.sessionSize = inc.sessionSize;
+      if (inc.speedSize !== undefined) state.speedSize = inc.speedSize;
+      if (Array.isArray(inc.favorites)) {
+        state.favorites = Array.from(new Set([...(state.favorites || []), ...inc.favorites]));
+      }
+      if (Array.isArray(inc.mistakes)) {
+        state.mistakes = [...inc.mistakes, ...(state.mistakes || [])].slice(0, 200);
+      }
+      if (inc.spkRewardDates && typeof inc.spkRewardDates === "object") {
+        state.spkRewardDates = { ...(state.spkRewardDates || {}), ...inc.spkRewardDates };
+      }
       if (inc.srs && typeof inc.srs === "object") {
         for (const [id, entry] of Object.entries(inc.srs)) {
           const cur = state.srs[id];
@@ -1381,6 +1597,7 @@ function checkMc(btn, chosenId, correctId, isToEs) {
   if (!isToEs) speakText(w.en, 0.95);
   updateSrs(correctId, ok);
   if (ok) addXP(10);
+  else recordMistake(correctId, "Learning");
   document.getElementById("study-feedback").innerHTML = `
     <div class="feedback ${ok ? "ok" : "err"}">${ok ? t("correct_msg") : `${t("wrong_msg")} ${isToEs ? w.es : w.en}`}</div>
     <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="nextStudyStep()">${t("got_it")}</button>
@@ -1403,6 +1620,7 @@ function checkType(wordId) {
   speakText(w.en, 0.95);
   updateSrs(wordId, ok);
   if (ok) addXP(10);
+  else recordMistake(wordId, "Learning (Typing)", val);
   document.getElementById("study-feedback").innerHTML = `
     <div class="feedback ${ok ? "ok" : "err"}">${ok ? t("correct_msg") : `${t("wrong_msg")} ${w.en}`}</div>
     <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="nextStudyStep()">${t("got_it")}</button>
@@ -1419,17 +1637,36 @@ let speedTimer = null;
 let speedHearts = 3;
 let speedScore = 0;
 let speedTimeLeft = 100;
+let speedQueue = [];
+let speedIndex = 0;
+let speedAnswered = 0;
 
 function stopSpeedTimer() {
   if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
 }
 
+function updateSpeedSize(val) {
+  state.speedSize = val === "all" ? "all" : parseInt(val, 10);
+  saveState();
+}
+
 function renderSpeedStart() {
   stopSpeedTimer();
+  const curSize = state.speedSize === "all" ? "all" : String(state.speedSize || 10);
   document.getElementById("speed-card").innerHTML = `
     <div style="text-align:center; padding:18px 0;">
       <h2 style="margin-bottom:8px;">${t("speed_title")}</h2>
-      <p style="color:var(--muted); margin-bottom:20px;">${t("speed_desc")}</p>
+      <p style="color:var(--muted); margin-bottom:16px;">${t("speed_desc")}</p>
+      <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:18px; flex-wrap:wrap;">
+        <label for="speed-size" style="font-size:0.9rem; font-weight:600; color:var(--muted);">${t("speed_questions_label")}</label>
+        <select id="speed-size" class="btn btn-secondary btn-sm" onchange="updateSpeedSize(this.value)">
+          <option value="5" ${curSize==="5"?"selected":""}>5</option>
+          <option value="10" ${curSize==="10"?"selected":""}>10</option>
+          <option value="15" ${curSize==="15"?"selected":""}>15</option>
+          <option value="20" ${curSize==="20"?"selected":""}>20</option>
+          <option value="all" ${curSize==="all"?"selected":""}>${t("all_words")}</option>
+        </select>
+      </div>
       <button class="btn btn-primary" onclick="startSpeed()">${t("start_speed")}</button>
     </div>
   `;
@@ -1438,30 +1675,41 @@ function renderSpeedStart() {
 function startSpeed() {
   speedHearts = 3;
   speedScore = 0;
+  speedAnswered = 0;
+  speedIndex = 0;
+  const shuffled = [...VOCAB].sort(() => Math.random() - 0.5);
+  if (state.speedSize === "all") speedQueue = shuffled;
+  else speedQueue = shuffled.slice(0, parseInt(state.speedSize, 10) || 10);
   nextSpeedQ();
 }
 
 function nextSpeedQ() {
   stopSpeedTimer();
-  if (speedHearts <= 0) {
+  if (speedHearts <= 0 || speedIndex >= speedQueue.length) {
+    const acc = speedAnswered > 0 ? Math.round((speedScore / speedAnswered) * 100) : 0;
     document.getElementById("speed-card").innerHTML = `
       <div style="text-align:center; padding:18px 0;">
         <h2 style="margin-bottom:8px;">${t("game_over")}</h2>
-        <div class="word-big">${speedScore}</div>
-        <p style="color:var(--muted); margin-bottom:20px;">${t("score_label")}</p>
-        <button class="btn btn-primary" onclick="startSpeed()">${t("start_speed")}</button>
+        <div class="word-big">${speedScore} / ${speedQueue.length}</div>
+        <p style="color:var(--muted); margin-bottom:20px;">${t("score_label")} · ${t("speed_accuracy_label")}: <strong>${acc}%</strong></p>
+        <button class="btn btn-primary" onclick="renderSpeedStart()">${t("start_speed")}</button>
       </div>
     `;
     return;
   }
-  const w = VOCAB[Math.floor(Math.random() * VOCAB.length)];
+  const w = speedQueue[speedIndex];
   const distractors = VOCAB.filter(x => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3);
   const opts = [w, ...distractors].sort(() => Math.random() - 0.5);
   speedTimeLeft = 100;
+  const progPct = Math.round((speedIndex / speedQueue.length) * 100);
   document.getElementById("speed-card").innerHTML = `
-    <div style="display:flex; justify-content:space-between; font-weight:700;">
+    <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px;">
       <span>${"❤️".repeat(speedHearts)}${"🖤".repeat(3 - speedHearts)}</span>
+      <span>${speedIndex + 1} / ${speedQueue.length}</span>
       <span>${t("score_label")}: ${speedScore}</span>
+    </div>
+    <div class="progress-track" style="height:6px; margin-bottom:10px;">
+      <div class="progress-fill" style="width:${progPct}%"></div>
     </div>
     <div class="timer-bar"><div class="timer-fill" id="speed-fill"></div></div>
     <div class="word-big">${w.en}</div>
@@ -1475,6 +1723,9 @@ function nextSpeedQ() {
     if (fill) fill.style.width = speedTimeLeft + "%";
     if (speedTimeLeft <= 0) {
       speedHearts--;
+      speedAnswered++;
+      recordMistake(w.id, "Speed Review", t("speed_timeout_msg"));
+      speedIndex++;
       nextSpeedQ();
     }
   }, 100);
@@ -1482,12 +1733,15 @@ function nextSpeedQ() {
 
 function answerSpeed(chosenId, correctId) {
   stopSpeedTimer();
+  speedAnswered++;
   if (chosenId === correctId) {
     speedScore++;
     addXP(5);
   } else {
     speedHearts--;
+    recordMistake(correctId, "Speed Review");
   }
+  speedIndex++;
   nextSpeedQ();
 }
 
@@ -1616,35 +1870,75 @@ function normalizeWords(s) {
   return s.toLowerCase().replace(/[^a-z0-9\s']/g, "").split(/\s+/).filter(Boolean);
 }
 
+function lcsLength(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (a[i - 1] === b[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+      else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+
 function evaluateSpeaking(transcript) {
   const targetWords = normalizeWords(currentSpk.en);
-  const spokenSet = new Set(normalizeWords(transcript));
-  let matched = 0;
-  const chips = targetWords.map(w => {
-    const ok = spokenSet.has(w);
-    if (ok) matched++;
-    return `<span class="chip ${ok ? "match" : "miss"}">${w}</span>`;
-  }).join("");
-  const acc = Math.round((matched / Math.max(1, targetWords.length)) * 100);
+  const spokenWords = normalizeWords(transcript);
+  const matchedOrdered = lcsLength(targetWords, spokenWords);
+  const extraCount = Math.max(0, spokenWords.length - matchedOrdered);
+  const rawAcc = (matchedOrdered / Math.max(1, targetWords.length)) * 100;
+  const penalty = (extraCount / Math.max(1, targetWords.length)) * 25;
+  const acc = Math.max(0, Math.round(rawAcc - penalty));
   const passed = acc >= 75;
 
-  updateSrs(currentSpk.id, passed);
+  // Build chips showing matched words in order
+  let si = 0;
+  const chips = targetWords.map(w => {
+    let found = -1;
+    for (let j = si; j < spokenWords.length; j++) {
+      if (spokenWords[j] === w) { found = j; break; }
+    }
+    if (found >= 0) {
+      si = found + 1;
+      return `<span class="chip match">${w}</span>`;
+    }
+    return `<span class="chip miss">${w}</span>`;
+  }).join("");
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (!state.spkRewardDates) state.spkRewardDates = {};
+  const alreadyRewarded = state.spkRewardDates[currentSpk.id] === today;
+
+  let msgSuffix = "";
   if (passed) {
     spkPassed++;
-    addXP(15);
+    if (!alreadyRewarded) {
+      updateSrs(currentSpk.id, true);
+      addXP(15);
+      state.spkRewardDates[currentSpk.id] = today;
+      saveState();
+      msgSuffix = t("great_job");
+    } else {
+      msgSuffix = t("spk_already_rewarded");
+    }
+  } else {
+    recordMistake(currentSpk.id, "Speaking", `${acc}% — "${transcript}"`);
+    msgSuffix = t("keep_practicing");
   }
+
   const newLvl = state.srs[currentSpk.id]?.level || 0;
   document.getElementById("spk-level-tag").textContent = `${t("level")} ${newLvl}/5`;
 
-  document.getElementById("spk-transcript").textContent = `"${transcript}"`;
+  document.getElementById("spk-transcript").textContent = `"${transcript}"` + (extraCount > 0 ? ` (${t("extra_words_note")}: ${extraCount})` : "");
   document.getElementById("spk-chips").innerHTML = chips;
   const box = document.getElementById("spk-score-box");
   if (passed) {
     box.className = "feedback ok";
-    box.textContent = `${t("accuracy")}: ${acc}% — ${t("great_job")}`;
+    box.textContent = `${t("accuracy")}: ${acc}% — ${msgSuffix}`;
   } else {
     box.className = "feedback warn";
-    box.textContent = `${t("accuracy")}: ${acc}% — ${t("keep_practicing")}`;
+    box.textContent = `${t("accuracy")}: ${acc}% — ${msgSuffix}`;
   }
   document.getElementById("spk-result").style.display = "block";
 }
@@ -1653,26 +1947,48 @@ function evaluateSpeaking(transcript) {
 function renderDictionary() {
   const q = (document.getElementById("dict-search").value || "").toLowerCase();
   const cat = document.getElementById("dict-cat").value || "all";
+  const favs = new Set(Array.isArray(state.favorites) ? state.favorites : []);
   const items = VOCAB.filter(w => {
     const okCat = cat === "all" || w.cat === cat;
-    const okQ = !q || w.en.toLowerCase().includes(q) || w.es.toLowerCase().includes(q);
+    const okQ = !q || w.en.toLowerCase().includes(q) || w.es.toLowerCase().includes(q) || (w.ex && w.ex.toLowerCase().includes(q));
     return okCat && okQ;
   });
   document.getElementById("dict-list").innerHTML = items.map(w => {
     const lvl = state.srs[w.id]?.level || 0;
+    const isFav = favs.has(w.id);
     return `
       <div class="dict-item">
-        <div>
-          <strong>${w.en}</strong> <span style="color:var(--muted); font-size:0.85rem;">${w.phonetic}</span>
+        <div style="flex:1; min-width:200px;">
+          <strong>${w.en}</strong> <span style="color:var(--muted); font-size:0.85rem;">${w.phonetic || ""}</span>
           <div style="font-size:0.9rem; color:var(--muted);">${w.es}</div>
+          ${w.ex ? `<div style="font-size:0.82rem; color:var(--muted); margin-top:2px;"><em>${t("example")}: ${w.ex}</em></div>` : ""}
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
+          <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFavorite('${w.id}')" title="Favorito">${isFav ? "⭐" : "☆"}</button>
           <span class="lvl-badge ${lvl >= 4 ? "mastered" : ""}">${t("level")} ${lvl}/5</span>
           <button class="btn btn-secondary btn-sm" onclick="speakById('${w.id}', 0.95)">🔊</button>
         </div>
       </div>
     `;
   }).join("");
+
+  const histEl = document.getElementById("mistake-history");
+  if (histEl) {
+    const recent = (Array.isArray(state.mistakes) ? state.mistakes : []).slice(0, 10);
+    if (recent.length === 0) {
+      histEl.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; margin-top:8px;">${t("no_mistakes")}</p>`;
+    } else {
+      histEl.innerHTML = recent.map(m => `
+        <div class="mistake-item">
+          <div>
+            <strong>${m.en}</strong> — <span style="color:var(--muted);">${m.es}</span>
+            ${m.detail ? `<div style="font-size:0.8rem; color:#991b1b;">${m.detail}</div>` : ""}
+          </div>
+          <span style="font-size:0.78rem; color:#991b1b; font-weight:700;">${m.mode} · ${m.date}</span>
+        </div>
+      `).join("");
+    }
+  }
 }
 
 // ===================== INIT =====================
