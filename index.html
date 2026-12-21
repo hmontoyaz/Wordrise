@@ -238,6 +238,11 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 7px 12px; font-size: 0.84rem; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:focus-visible, .nav-btn:focus-visible, .opt-btn:focus-visible, .mic-btn:focus-visible,
+    input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     /* Study / Practice panel */
     .study-wrap {
@@ -510,6 +515,14 @@
     }
 
     .hidden { display: none !important; }
+    footer {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px 20px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -650,10 +663,10 @@
             </div>
           </div>
 
-          <button class="mic-btn" id="mic-btn" onclick="toggleRecognition()" title="Hablar">🎤</button>
-          <div style="text-align:center; font-size:0.9rem; color:var(--muted);" id="mic-status" data-i18n="mic_ready">Presiona el micrófono para hablar</div>
+          <button class="mic-btn" id="mic-btn" onclick="toggleRecognition()" title="Hablar" data-i18n-title="mic_button" data-i18n-aria-label="mic_button">🎤</button>
+          <div style="text-align:center; font-size:0.9rem; color:var(--muted);" id="mic-status" data-i18n="mic_ready" role="status" aria-live="polite">Presiona el micrófono para hablar</div>
 
-          <div id="spk-result" style="display:none; margin-top:16px;">
+          <div id="spk-result" style="display:none; margin-top:16px;" aria-live="polite">
             <div style="font-size:0.85rem; color:var(--muted); text-align:center;" data-i18n="you_said">Dijiste:</div>
             <div style="text-align:center; font-weight:700; font-size:1.05rem; margin-top:4px;" id="spk-transcript"></div>
             <div class="word-chips" id="spk-chips"></div>
@@ -696,6 +709,7 @@
     </div>
   </section>
 </main>
+<footer>WordRise v4.0.2</footer>
 
 <script>
 // ===================== I18N (ES / EN) =====================
@@ -709,6 +723,9 @@ const I18N = {
     daily_goal: "Meta diaria",
     words_per_session: "Palabras por sesión:",
     all_words: "Todas",
+    new_phrases: "nuevas",
+    session_empty: "No hay frases nuevas ni repasos vencidos en esta categoría.",
+    all_caught_up: "Al día",
     export_btn: "📤 Exportar JSON",
     import_btn: "📥 Importar JSON",
     import_ok: "Respaldo importado y fusionado correctamente.",
@@ -719,7 +736,7 @@ const I18N = {
     learn_btn: "Aprender",
     review_btn: "Repasar",
     mastered: "dominadas",
-    due_now: "pendientes",
+    due_now: "vencidas",
     new_word: "Nueva frase / palabra",
     listen_normal: "🔊 Escuchar (1x)",
     listen_slow: "🐢 Lento (0.7x)",
@@ -742,15 +759,16 @@ const I18N = {
     game_over: "Fin del repaso rápido",
     score_label: "Aciertos",
     speaking_title: "🎙️ Práctica de Speaking",
-    speaking_desc: "Escucha la frase en inglés, presiona el micrófono y repítela en voz alta. Chrome evaluará tu precisión y actualizará tu SRS.",
+    speaking_desc: "Escucha la frase y repítela en voz alta. El navegador transcribe lo que dices; la app compara las palabras reconocidas con la frase, pero no califica tu pronunciación.",
+    mic_button: "Hablar",
     mic_ready: "Presiona el micrófono para hablar",
     mic_listening: "Escuchando... habla ahora en inglés",
     mic_unsupported: "Tu navegador no soporta reconocimiento de voz. Usa Google Chrome.",
     mic_error: "No se pudo capturar el audio. Revisa el permiso del micrófono.",
     you_said: "Dijiste:",
-    accuracy: "Precisión",
-    great_job: "¡Excelente pronunciación! +15 XP (SRS ↑)",
-    keep_practicing: "Sigue practicando las palabras en rojo (SRS ↓).",
+    accuracy: "Coincidencia de palabras",
+    great_job: "¡Muy bien! +15 XP (SRS ↑)",
+    keep_practicing: "La transcripción no coincidió lo suficiente. Sigue practicando (SRS ↓).",
     next_btn: "Siguiente frase →",
     search_placeholder: "Buscar en inglés o español...",
     all_categories: "Todas las categorías",
@@ -802,6 +820,9 @@ const I18N = {
     daily_goal: "Daily goal",
     words_per_session: "Words per session:",
     all_words: "All",
+    new_phrases: "new",
+    session_empty: "There are no new phrases or due reviews in this category.",
+    all_caught_up: "Up to date",
     export_btn: "📤 Export JSON",
     import_btn: "📥 Import JSON",
     import_ok: "Backup imported and merged successfully.",
@@ -835,15 +856,16 @@ const I18N = {
     game_over: "Speed review over",
     score_label: "Score",
     speaking_title: "🎙️ Speaking Practice",
-    speaking_desc: "Listen to the English phrase, press the microphone, and say it out loud. Chrome will score your accuracy and update your SRS.",
+    speaking_desc: "Listen to the phrase and say it out loud. Your browser transcribes what you say; the app compares the recognized words with the phrase, but does not rate your pronunciation.",
+    mic_button: "Speak",
     mic_ready: "Press the microphone to speak",
     mic_listening: "Listening... speak in English now",
     mic_unsupported: "Your browser does not support speech recognition. Please use Google Chrome.",
     mic_error: "Could not capture audio. Check microphone permissions.",
     you_said: "You said:",
-    accuracy: "Accuracy",
-    great_job: "Great pronunciation! +15 XP (SRS ↑)",
-    keep_practicing: "Keep practicing the red words (SRS ↓).",
+    accuracy: "Word match",
+    great_job: "Well done! +15 XP (SRS ↑)",
+    keep_practicing: "The transcript did not match closely enough. Keep practicing (SRS ↓).",
     next_btn: "Next phrase →",
     search_placeholder: "Search English or Spanish...",
     all_categories: "All categories",
@@ -1186,15 +1208,29 @@ const VOCAB = [
 
 // ===================== STATE =====================
 const STORAGE_KEY = "wordrise_state_v1";
-const SRS_INTERVALS_HOURS = [0, 4, 24, 72, 168, 336];
+const SRS_INTERVALS_HOURS = [4, 4, 24, 72, 168, 336];
+
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function isValidDateKey(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00`);
+  return !Number.isNaN(date.getTime()) && getLocalDateKey(date) === value;
+}
 
 function defaultState() {
   return {
     lang: "es",
     xp: 0,
     dailyXp: 0,
-    streak: 1,
-    lastDate: new Date().toISOString().slice(0, 10),
+    streak: 0,
+    lastDate: getLocalDateKey(),
+    lastPracticeDate: null,
     sessionSize: 5,
     speedSize: 10,
     srs: {}, // wordId -> { level: 0..5, nextReview: timestamp }
@@ -1214,7 +1250,7 @@ function recordMistake(wordId, mode, detail = "") {
     es: w.es,
     mode,
     detail,
-    date: new Date().toISOString().slice(0, 10)
+    date: getLocalDateKey()
   });
   if (state.mistakes.length > 200) state.mistakes = state.mistakes.slice(0, 200);
   saveState();
@@ -1256,10 +1292,9 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
-    const today = new Date().toISOString().slice(0, 10);
+    if (!s || typeof s !== "object" || Array.isArray(s)) return defaultState();
+    const today = getLocalDateKey();
     if (s.lastDate !== today) {
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      s.streak = (s.lastDate === yesterday) ? (s.streak || 0) + 1 : 1;
       s.dailyXp = 0;
       s.lastDate = today;
     }
@@ -1280,6 +1315,11 @@ function saveState() {
 }
 
 function addXP(amount) {
+  const today = getLocalDateKey();
+  if (state.lastDate !== today) {
+    state.dailyXp = 0;
+    state.lastDate = today;
+  }
   state.xp += amount;
   state.dailyXp += amount;
   saveState();
@@ -1304,9 +1344,16 @@ function toggleLang() {
 }
 
 function applyI18n() {
+  document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
     el.textContent = t(key);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    el.title = t(el.getAttribute("data-i18n-title"));
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label")));
   });
   document.getElementById("dict-search").placeholder = t("search_placeholder");
   document.getElementById("lang-btn").textContent = state.lang === "es" ? "🌐 Español → EN" : "🌐 English → ES";
@@ -1319,6 +1366,21 @@ function updateHeaderStats() {
   const pct = Math.min(100, Math.round((state.dailyXp / 100) * 100));
   document.getElementById("daily-fill").style.width = pct + "%";
   updateGlobalStats();
+}
+
+function markPracticeComplete() {
+  const today = getLocalDateKey();
+  if (state.lastPracticeDate === today) return;
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = getLocalDateKey(yesterdayDate);
+  const previousStreak = Number.isInteger(state.streak) ? state.streak : 0;
+  if (state.lastDate !== today) state.dailyXp = 0;
+  state.streak = state.lastPracticeDate === yesterday ? previousStreak + 1 : 1;
+  state.lastPracticeDate = today;
+  state.lastDate = today;
+  saveState();
+  updateHeaderStats();
 }
 
 function switchView(viewId) {
@@ -1347,7 +1409,7 @@ function exportBackup() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `wordrise-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `wordrise-backup-${getLocalDateKey()}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -1363,29 +1425,91 @@ function importBackup(event) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      const inc = data.state || data;
-      state.xp = Math.max(state.xp, Number(inc.xp) || 0);
-      state.dailyXp = Math.max(state.dailyXp, Number(inc.dailyXp) || 0);
-      state.streak = Math.max(state.streak, Number(inc.streak) || 1);
-      if (inc.sessionSize !== undefined) state.sessionSize = inc.sessionSize;
-      if (inc.speedSize !== undefined) state.speedSize = inc.speedSize;
-      if (Array.isArray(inc.favorites)) {
-        state.favorites = Array.from(new Set([...(state.favorites || []), ...inc.favorites]));
+      const inc = data && typeof data === "object" && !Array.isArray(data) && data.state !== undefined
+        ? data.state
+        : data;
+      if (!inc || typeof inc !== "object" || Array.isArray(inc)) throw new Error("Invalid backup state");
+      const recognizedFields = ["xp", "dailyXp", "streak", "sessionSize", "speedSize", "favorites", "mistakes", "spkRewardDates", "srs"];
+      if (!recognizedFields.some(key => Object.prototype.hasOwnProperty.call(inc, key))) {
+        throw new Error("No recognized backup fields");
       }
-      if (Array.isArray(inc.mistakes)) {
-        state.mistakes = [...inc.mistakes, ...(state.mistakes || [])].slice(0, 200);
-      }
-      if (inc.spkRewardDates && typeof inc.spkRewardDates === "object") {
-        state.spkRewardDates = { ...(state.spkRewardDates || {}), ...inc.spkRewardDates };
-      }
-      if (inc.srs && typeof inc.srs === "object") {
+
+      const validIds = new Set(VOCAB.map(w => w.id));
+      const importedSrs = {};
+      if (inc.srs !== undefined) {
+        if (!inc.srs || typeof inc.srs !== "object" || Array.isArray(inc.srs)) throw new Error("Invalid SRS data");
         for (const [id, entry] of Object.entries(inc.srs)) {
-          const cur = state.srs[id];
-          if (!cur || (entry.level || 0) >= (cur.level || 0)) {
-            state.srs[id] = entry;
+          if (!validIds.has(id) || !entry || typeof entry !== "object" || Array.isArray(entry) ||
+              !Number.isInteger(entry.level) || entry.level < 0 || entry.level > 5 ||
+              !Number.isFinite(entry.nextReview) || entry.nextReview < 0) {
+            throw new Error("Invalid SRS entry");
           }
+          importedSrs[id] = { level: entry.level, nextReview: entry.nextReview };
         }
       }
+
+      const importedFavorites = inc.favorites === undefined ? [] : inc.favorites;
+      if (!Array.isArray(importedFavorites) || importedFavorites.some(id => !validIds.has(id))) {
+        throw new Error("Invalid favorites");
+      }
+
+      const importedMistakes = inc.mistakes === undefined ? [] : inc.mistakes;
+      if (!Array.isArray(importedMistakes)) throw new Error("Invalid mistake history");
+      const safeMistakes = importedMistakes.slice(0, 200).flatMap(m => {
+        if (!m || typeof m !== "object" || Array.isArray(m) || !validIds.has(m.id)) return [];
+        const word = VOCAB.find(w => w.id === m.id);
+        return [{
+          id: word.id,
+          en: word.en,
+          es: word.es,
+          mode: typeof m.mode === "string" ? m.mode.slice(0, 40) : "Import",
+          detail: typeof m.detail === "string" ? m.detail.slice(0, 240) : "",
+          date: isValidDateKey(m.date) ? m.date : getLocalDateKey()
+        }];
+      });
+
+      if (inc.xp !== undefined && (!Number.isSafeInteger(inc.xp) || inc.xp < 0)) throw new Error("Invalid XP");
+      if (inc.dailyXp !== undefined && (!Number.isSafeInteger(inc.dailyXp) || inc.dailyXp < 0)) throw new Error("Invalid daily XP");
+      if (inc.streak !== undefined && (!Number.isSafeInteger(inc.streak) || inc.streak < 0)) throw new Error("Invalid streak");
+      if (inc.sessionSize !== undefined && ![3, 5, 10, 15, "all"].includes(inc.sessionSize)) throw new Error("Invalid session size");
+      if (inc.speedSize !== undefined && ![5, 10, 15, 20, "all"].includes(inc.speedSize)) throw new Error("Invalid speed size");
+      if (inc.lastPracticeDate !== undefined && inc.lastPracticeDate !== null && !isValidDateKey(inc.lastPracticeDate)) {
+        throw new Error("Invalid practice date");
+      }
+      if (inc.spkRewardDates !== undefined &&
+          (!inc.spkRewardDates || typeof inc.spkRewardDates !== "object" || Array.isArray(inc.spkRewardDates))) {
+        throw new Error("Invalid Speaking reward dates");
+      }
+      if (inc.spkRewardDates && Object.entries(inc.spkRewardDates).some(([id, date]) =>
+          !validIds.has(id) || !isValidDateKey(date))) {
+        throw new Error("Invalid Speaking reward date");
+      }
+
+      const today = getLocalDateKey();
+      if (inc.xp !== undefined) state.xp = Math.max(state.xp, inc.xp);
+      if (inc.lastDate === today && inc.dailyXp !== undefined) state.dailyXp = Math.max(state.dailyXp, inc.dailyXp);
+      if (inc.sessionSize !== undefined) state.sessionSize = inc.sessionSize;
+      if (inc.speedSize !== undefined) state.speedSize = inc.speedSize;
+      state.favorites = Array.from(new Set([...(state.favorites || []), ...importedFavorites]));
+      state.mistakes = [...safeMistakes, ...(state.mistakes || [])].slice(0, 200);
+
+      if (isValidDateKey(inc.lastPracticeDate) &&
+          (!state.lastPracticeDate || inc.lastPracticeDate > state.lastPracticeDate)) {
+        state.lastPracticeDate = inc.lastPracticeDate;
+        state.streak = inc.streak || 0;
+      } else if (isValidDateKey(inc.lastPracticeDate) && inc.lastPracticeDate === state.lastPracticeDate) {
+        state.streak = Math.max(state.streak, inc.streak || 0);
+      }
+      if (inc.spkRewardDates) {
+        for (const [id, date] of Object.entries(inc.spkRewardDates)) {
+          state.spkRewardDates[id] = date;
+        }
+      }
+      for (const [id, entry] of Object.entries(importedSrs)) {
+        const cur = state.srs[id];
+        if (!cur || entry.level >= (cur.level || 0)) state.srs[id] = entry;
+      }
+      state.lastDate = today;
       saveState();
       updateHeaderStats();
       const ssEl = document.getElementById("session-size");
@@ -1396,6 +1520,10 @@ function importBackup(event) {
     } catch {
       alert(t("import_err"));
     }
+    event.target.value = "";
+  };
+  reader.onerror = () => {
+    alert(t("import_err"));
     event.target.value = "";
   };
   reader.readAsText(file);
@@ -1431,7 +1559,9 @@ function renderDashboard() {
   grid.innerHTML = CATEGORIES.map(cat => {
     const words = VOCAB.filter(w => w.cat === cat.id);
     const mastered = words.filter(w => (state.srs[w.id]?.level || 0) >= 4).length;
-    const due = words.filter(w => (state.srs[w.id]?.nextReview || 0) <= now).length;
+    const due = words.filter(w => state.srs[w.id] && (state.srs[w.id].nextReview || 0) <= now).length;
+    const newCount = words.filter(w => !state.srs[w.id]).length;
+    const available = due + newCount;
     const pct = Math.round((mastered / Math.max(1, words.length)) * 100);
     return `
       <div class="card cat-card">
@@ -1445,14 +1575,14 @@ function renderDashboard() {
         <div>
           <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); margin-bottom:5px;">
             <span>${mastered}/${words.length} ${t("mastered")}</span>
-            <span>${due} ${t("due_now")}</span>
+            <span>${due} ${t("due_now")} · ${newCount} ${t("new_phrases")}</span>
           </div>
           <div class="progress-track" style="height:8px;">
             <div class="progress-fill" style="width:${pct}%"></div>
           </div>
         </div>
         <div class="cat-actions">
-          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="startStudy('${cat.id}')">${due > 0 ? t("review_btn") : t("learn_btn")}</button>
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="startStudy('${cat.id}')" ${available === 0 ? "disabled" : ""}>${available === 0 ? t("all_caught_up") : due > 0 ? t("review_btn") : t("learn_btn")}</button>
         </div>
       </div>
     `;
@@ -1472,11 +1602,15 @@ function resetProgress() {
 // ===================== SRS HELPER =====================
 function getSortedPool(catId) {
   const now = Date.now();
-  let words = catId === "all" ? [...VOCAB] : VOCAB.filter(w => w.cat === catId);
+  let words = (catId === "all" ? [...VOCAB] : VOCAB.filter(w => w.cat === catId))
+    .filter(w => !state.srs[w.id] || (state.srs[w.id].nextReview || 0) <= now);
   words.sort((a, b) => {
-    const aDue = (state.srs[a.id]?.nextReview || 0) <= now ? 0 : 1;
-    const bDue = (state.srs[b.id]?.nextReview || 0) <= now ? 0 : 1;
-    if (aDue !== bDue) return aDue - bDue;
+    const aIsNew = !state.srs[a.id];
+    const bIsNew = !state.srs[b.id];
+    if (aIsNew !== bIsNew) return aIsNew ? 1 : -1;
+    if (!aIsNew && (state.srs[a.id].nextReview || 0) !== (state.srs[b.id].nextReview || 0)) {
+      return (state.srs[a.id].nextReview || 0) - (state.srs[b.id].nextReview || 0);
+    }
     const aLvl = state.srs[a.id]?.level || 0;
     const bLvl = state.srs[b.id]?.level || 0;
     return aLvl - bLvl;
@@ -1490,7 +1624,7 @@ function getSortedPool(catId) {
 
 function updateSrs(wordId, correct) {
   const cur = state.srs[wordId] || { level: 0, nextReview: 0 };
-  cur.level = correct ? Math.min(5, cur.level + 1) : Math.max(1, cur.level - 1);
+  cur.level = correct ? Math.min(5, cur.level + 1) : Math.max(0, cur.level - 1);
   cur.nextReview = Date.now() + SRS_INTERVALS_HOURS[cur.level] * 3600000;
   state.srs[wordId] = cur;
   saveState();
@@ -1510,7 +1644,7 @@ function startStudy(catId) {
   studyQueue = words.flatMap(w => {
     const lvl = state.srs[w.id]?.level || 0;
     const isLongPhrase = w.en.trim().split(/\s+/).length >= 6;
-    if (lvl === 0) return [{ word: w, type: "intro" }, { word: w, type: "mc_es" }];
+    if (!state.srs[w.id]) return [{ word: w, type: "intro" }, { word: w, type: "mc_es" }];
     if (lvl < 3 || isLongPhrase) return [{ word: w, type: "mc_en" }];
     return [{ word: w, type: "type" }];
   });
@@ -1522,12 +1656,13 @@ function startStudy(catId) {
 function renderStudyStep() {
   const card = document.getElementById("study-card");
   if (studyIndex >= studyQueue.length) {
+    if (studyQueue.length > 0) markPracticeComplete();
     document.getElementById("study-progress").textContent = "✓";
     document.getElementById("study-fill").style.width = "100%";
     card.innerHTML = `
       <div style="text-align:center; padding:20px 0;">
         <h2 style="margin-bottom:8px;">${t("session_done")}</h2>
-        <p style="color:var(--muted); margin-bottom:20px;">${t("session_desc")}</p>
+        <p style="color:var(--muted); margin-bottom:20px;">${studyQueue.length ? t("session_desc") : t("session_empty")}</p>
         <button class="btn btn-primary" onclick="switchView('dashboard')">${t("back_btn")}</button>
       </div>
     `;
@@ -1748,6 +1883,7 @@ let spkPassed = 0;
 let currentSpk = VOCAB[0];
 let recognition = null;
 let isListening = false;
+let recognitionHadError = false;
 
 function populateSelects() {
   const spkSel = document.getElementById("speaking-cat");
@@ -1775,14 +1911,17 @@ function startSpeakingSession() {
 
 function renderSpeakingStep() {
   if (spkIndex >= spkQueue.length) {
+    if (spkQueue.length > 0) markPracticeComplete();
     document.getElementById("spk-progress").textContent = "✓";
     document.getElementById("spk-fill").style.width = "100%";
     document.getElementById("spk-body").classList.add("hidden");
     document.getElementById("spk-done").classList.remove("hidden");
     document.getElementById("spk-done-summary").textContent =
-      state.lang === "es"
-        ? `Aprobaste ${spkPassed} de ${spkQueue.length} frases con ≥75% de precisión.`
-        : `You passed ${spkPassed} of ${spkQueue.length} phrases with ≥75% accuracy.`;
+      spkQueue.length === 0
+        ? t("session_empty")
+        : state.lang === "es"
+          ? `La transcripción coincidió en ≥75% en ${spkPassed} de ${spkQueue.length} frases.`
+          : `The transcript matched ≥75% for ${spkPassed} of ${spkQueue.length} phrases.`;
     return;
   }
 
@@ -1823,6 +1962,7 @@ function toggleRecognition() {
     return;
   }
   recognition = new SR();
+  recognitionHadError = false;
   recognition.lang = "en-US";
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
@@ -1837,6 +1977,7 @@ function toggleRecognition() {
     evaluateSpeaking(transcript);
   };
   recognition.onerror = (e) => {
+    recognitionHadError = true;
     const details = {
       "not-allowed": state.lang === "es"
         ? "Permiso denegado o bloqueado por origen local (usa https:// o http://localhost)."
@@ -1857,9 +1998,14 @@ function toggleRecognition() {
   recognition.onend = () => {
     isListening = false;
     document.getElementById("mic-btn").classList.remove("listening");
-    document.getElementById("mic-status").textContent = t("mic_ready");
+    if (!recognitionHadError) document.getElementById("mic-status").textContent = t("mic_ready");
   };
-  recognition.start();
+  try {
+    recognition.start();
+  } catch {
+    recognitionHadError = true;
+    document.getElementById("mic-status").textContent = t("mic_error");
+  }
 }
 
 function normalizeWords(s) {
@@ -1902,7 +2048,7 @@ function evaluateSpeaking(transcript) {
     return `<span class="chip miss">${w}</span>`;
   }).join("");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateKey();
   if (!state.spkRewardDates) state.spkRewardDates = {};
   const alreadyRewarded = state.spkRewardDates[currentSpk.id] === today;
 
@@ -1919,6 +2065,7 @@ function evaluateSpeaking(transcript) {
       msgSuffix = t("spk_already_rewarded");
     }
   } else {
+    updateSrs(currentSpk.id, false);
     recordMistake(currentSpk.id, "Speaking", `${acc}% — "${transcript}"`);
     msgSuffix = t("keep_practicing");
   }
@@ -1971,18 +2118,36 @@ function renderDictionary() {
   const histEl = document.getElementById("mistake-history");
   if (histEl) {
     const recent = (Array.isArray(state.mistakes) ? state.mistakes : []).slice(0, 10);
+    histEl.replaceChildren();
     if (recent.length === 0) {
-      histEl.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; margin-top:8px;">${t("no_mistakes")}</p>`;
+      const empty = document.createElement("p");
+      empty.style.cssText = "color:var(--muted); font-size:0.88rem; margin-top:8px;";
+      empty.textContent = t("no_mistakes");
+      histEl.appendChild(empty);
     } else {
-      histEl.innerHTML = recent.map(m => `
-        <div class="mistake-item">
-          <div>
-            <strong>${m.en}</strong> — <span style="color:var(--muted);">${m.es}</span>
-            ${m.detail ? `<div style="font-size:0.8rem; color:#991b1b;">${m.detail}</div>` : ""}
-          </div>
-          <span style="font-size:0.78rem; color:#991b1b; font-weight:700;">${m.mode} · ${m.date}</span>
-        </div>
-      `).join("");
+      recent.forEach(m => {
+        if (!m || typeof m !== "object") return;
+        const item = document.createElement("div");
+        item.className = "mistake-item";
+        const content = document.createElement("div");
+        const phrase = document.createElement("strong");
+        phrase.textContent = m.en || "";
+        const translation = document.createElement("span");
+        translation.style.color = "var(--muted)";
+        translation.textContent = ` — ${m.es || ""}`;
+        content.append(phrase, translation);
+        if (m.detail) {
+          const detail = document.createElement("div");
+          detail.style.cssText = "font-size:0.8rem; color:#991b1b;";
+          detail.textContent = m.detail;
+          content.appendChild(detail);
+        }
+        const metadata = document.createElement("span");
+        metadata.style.cssText = "font-size:0.78rem; color:#991b1b; font-weight:700;";
+        metadata.textContent = `${m.mode || ""} · ${m.date || ""}`;
+        item.append(content, metadata);
+        histEl.appendChild(item);
+      });
     }
   }
 }
