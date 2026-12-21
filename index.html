@@ -264,6 +264,17 @@
       text-align: center;
       margin: 12px 0 4px;
     }
+    .study-label {
+      width: fit-content;
+      margin: 0 auto 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+    }
     .phonetic {
       text-align: center;
       color: var(--muted);
@@ -733,8 +744,14 @@ const I18N = {
     reset_btn: "Reiniciar",
     reset_confirm: "¿Seguro que quieres borrar todo tu progreso?",
     back_btn: "← Volver",
+    practice_btn: "Practicar",
     learn_btn: "Aprender",
     review_btn: "Repasar",
+    study_new: "Nueva · Aprender",
+    study_level: "Nivel",
+    study_choose_spanish: "Comprobar en español",
+    study_choose_english: "Elegir en inglés",
+    study_type_english: "Escribir en inglés",
     mastered: "dominadas",
     due_now: "vencidas",
     new_word: "Nueva frase / palabra",
@@ -830,8 +847,14 @@ const I18N = {
     reset_btn: "Reset",
     reset_confirm: "Are you sure you want to delete all your progress?",
     back_btn: "← Back",
+    practice_btn: "Practice",
     learn_btn: "Learn",
     review_btn: "Review",
+    study_new: "New · Learn",
+    study_level: "Level",
+    study_choose_spanish: "Check in Spanish",
+    study_choose_english: "Choose in English",
+    study_type_english: "Write in English",
     mastered: "mastered",
     due_now: "due",
     new_word: "New phrase / word",
@@ -1582,7 +1605,7 @@ function renderDashboard() {
           </div>
         </div>
         <div class="cat-actions">
-          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="startStudy('${cat.id}')" ${available === 0 ? "disabled" : ""}>${available === 0 ? t("all_caught_up") : due > 0 ? t("review_btn") : t("learn_btn")}</button>
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="startStudy('${cat.id}')" ${available === 0 ? "disabled" : ""}>${available === 0 ? t("all_caught_up") : t("practice_btn")}</button>
         </div>
       </div>
     `;
@@ -1671,12 +1694,17 @@ function renderStudyStep() {
 
   const item = studyQueue[studyIndex];
   const w = item.word;
+  const level = state.srs[w.id]?.level || 0;
+  const stage = item.type === "intro"
+    ? t("study_new")
+    : `${t("study_level")} ${level}/5 · ${t(item.type === "mc_es" ? "study_choose_spanish" : item.type === "mc_en" ? "study_choose_english" : "study_type_english")}`;
   document.getElementById("study-progress").textContent = `${studyIndex + 1} / ${studyQueue.length}`;
   document.getElementById("study-fill").style.width = Math.round((studyIndex / studyQueue.length) * 100) + "%";
 
   if (item.type === "intro") {
     speakText(w.en, 0.95);
     card.innerHTML = `
+      <div class="study-label">${stage}</div>
       <div style="text-align:center; font-size:0.82rem; font-weight:700; color:var(--accent); text-transform:uppercase;">${t("new_word")}</div>
       <div class="word-big">${w.en}</div>
       <div class="phonetic">${w.phonetic}</div>
@@ -1694,6 +1722,7 @@ function renderStudyStep() {
     const distractors = VOCAB.filter(x => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3);
     const opts = [w, ...distractors].sort(() => Math.random() - 0.5);
     card.innerHTML = `
+      <div class="study-label">${stage}</div>
       <div style="text-align:center; color:var(--muted); font-size:0.9rem;">${isToEs ? t("choose_meaning") : t("choose_english")}</div>
       <div class="word-big">${isToEs ? w.en : w.es}</div>
       ${isToEs ? `<div class="audio-row"><button class="btn btn-secondary btn-sm" onclick="speakById('${w.id}', 1)">${t("listen_normal")}</button></div>` : ""}
@@ -1706,6 +1735,7 @@ function renderStudyStep() {
     `;
   } else if (item.type === "type") {
     card.innerHTML = `
+      <div class="study-label">${stage}</div>
       <div style="text-align:center; color:var(--muted); font-size:0.9rem;">${t("type_english")}</div>
       <div class="meaning-big" style="margin-top:12px;">${w.es}</div>
       <input type="text" id="type-input" class="text-input" placeholder="English..." onkeydown="if(event.key==='Enter') checkType('${w.id}')" />
