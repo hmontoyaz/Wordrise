@@ -626,9 +626,6 @@
           <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;" data-i18n="speaking_desc">
             Escucha la frase en inglés, presiona el micrófono y repítela en voz alta. Chrome evaluará tu precisión y actualizará tu SRS.
           </p>
-          <p style="color:var(--warning); font-size:0.82rem; margin-bottom:14px; background:var(--warning-bg); border-radius:8px; padding:8px 12px;" data-i18n="speaking_mic_note">
-            ⚠️ El micrófono solo funciona si abres este archivo por https:// o http://localhost (no al abrirlo directamente con doble clic).
-          </p>
 
           <details class="goals-box">
             <summary data-i18n="speaking_goals_title">🎯 6 objetivos para hablar con más fluidez</summary>
@@ -746,7 +743,6 @@ const I18N = {
     score_label: "Aciertos",
     speaking_title: "🎙️ Práctica de Speaking",
     speaking_desc: "Escucha la frase en inglés, presiona el micrófono y repítela en voz alta. Chrome evaluará tu precisión y actualizará tu SRS.",
-    speaking_mic_note: "⚠️ El micrófono solo funciona si abres este archivo por https:// o http://localhost (no al abrirlo directamente con doble clic).",
     mic_ready: "Presiona el micrófono para hablar",
     mic_listening: "Escuchando... habla ahora en inglés",
     mic_unsupported: "Tu navegador no soporta reconocimiento de voz. Usa Google Chrome.",
@@ -840,7 +836,6 @@ const I18N = {
     score_label: "Score",
     speaking_title: "🎙️ Speaking Practice",
     speaking_desc: "Listen to the English phrase, press the microphone, and say it out loud. Chrome will score your accuracy and update your SRS.",
-    speaking_mic_note: "⚠️ The microphone only works when this file is opened via https:// or http://localhost (not by double-clicking it directly).",
     mic_ready: "Press the microphone to speak",
     mic_listening: "Listening... speak in English now",
     mic_unsupported: "Your browser does not support speech recognition. Please use Google Chrome.",
@@ -1514,9 +1509,8 @@ function startStudy(catId) {
   const words = getSortedPool(catId);
   studyQueue = words.flatMap(w => {
     const lvl = state.srs[w.id]?.level || 0;
-    const isLongPhrase = w.en.trim().split(/\s+/).length >= 6;
     if (lvl === 0) return [{ word: w, type: "intro" }, { word: w, type: "mc_es" }];
-    if (lvl < 3 || isLongPhrase) return [{ word: w, type: "mc_en" }];
+    if (lvl < 3) return [{ word: w, type: "mc_en" }];
     return [{ word: w, type: "type" }];
   });
   studyIndex = 0;
