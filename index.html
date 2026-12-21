@@ -1509,8 +1509,9 @@ function startStudy(catId) {
   const words = getSortedPool(catId);
   studyQueue = words.flatMap(w => {
     const lvl = state.srs[w.id]?.level || 0;
+    const isLongPhrase = w.en.trim().split(/\s+/).length >= 6;
     if (lvl === 0) return [{ word: w, type: "intro" }, { word: w, type: "mc_es" }];
-    if (lvl < 3) return [{ word: w, type: "mc_en" }];
+    if (lvl < 3 || isLongPhrase) return [{ word: w, type: "mc_en" }];
     return [{ word: w, type: "type" }];
   });
   studyIndex = 0;
